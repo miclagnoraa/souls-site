@@ -82,6 +82,14 @@ class Component extends DCLogic {
     g.addEventListener('animationend', (e) => { if (e.target === g) g.remove(); });
     return g;
   }
+  // Parallaxe souris : les valeurs --mx --my --dux --duy sont posées SEULEMENT sur la trentaine d'éléments qui s'en servent
+  // (avant : sur toute la page, et les 1 200 éléments étaient recalculés à chaque mouvement de souris → curseur qui rame).
+  applyParallax() {
+    const v = this.parVals, page = this.pageEl; if (!v || !page) return;
+    for (const el of page.querySelectorAll('[style*="var(--mx"],[style*="var(--dux"]')) { const s = el.style; s.setProperty('--mx', v[0]); s.setProperty('--my', v[1]); s.setProperty('--dux', v[2]); s.setProperty('--duy', v[3]); }
+  }
+  // après chaque redessin, on remet la parallaxe sur les éléments dont le style vient d'être réécrit
+  setState(patch, cb) { super.setState(patch, () => { this.applyParallax(); if (cb) cb(); }); }
   // Demande un dessin de la souris à la prochaine image (une seule fois par image, même si la souris bouge 10 fois)
   askPaint() { if (!this.raf) this.raf = requestAnimationFrame((t) => this.paintMouse(t)); }
   // Met à jour le curseur, la traînée et les variables CSS de parallaxe, sans redessiner la page
@@ -91,13 +99,13 @@ class Component extends DCLogic {
     if (m.trail.length && Date.now() - this.lastMove > 40 && now - m.lastDecay >= 40) { m.trail = m.trail.slice(2); m.lastDecay = now; m.dirty = true; }
     if (m.dirty) {
       m.dirty = false;
-      const page = this.pageEl;
-      if (page) {
+      if (this.pageEl) {
         const mx = m.x < 0 ? 0 : (m.x - 720) / 720, my = m.y < 0 ? 0 : (m.y - 500) / 500;
-        page.style.setProperty('--mx', mx.toFixed(4)); page.style.setProperty('--my', my.toFixed(4));
-        page.style.setProperty('--dux', ((720 - m.x) * 0.035).toFixed(1) + 'px'); page.style.setProperty('--duy', ((500 - m.y) * 0.035).toFixed(1) + 'px');
+        const vals = [mx.toFixed(4), my.toFixed(4), ((720 - m.x) * 0.035).toFixed(1) + 'px', ((500 - m.y) * 0.035).toFixed(1) + 'px'];
+        if (vals.join() !== (this.parVals || []).join()) { this.parVals = vals; this.applyParallax(); }
       }
-      if (this.cursorEl) { this.cursorEl.style.left = (m.x - 12) + 'px'; this.cursorEl.style.top = (m.y - 12) + 'px'; }
+      // le curseur glisse avec transform (pas de recalcul de mise en page)
+      if (this.cursorEl) this.cursorEl.style.transform = `translate(${(m.x + 100).toFixed(1)}px, ${(m.y + 100).toFixed(1)}px)`;
       if (this.trailSpans) { const all = m.trail; this.trailSpans.forEach((sp, i) => { const p = all[i]; if (!p) { sp.style.display = 'none'; return; } const k = (i + 1) / all.length; const sz = (1.5 + 5.5 * k * k).toFixed(1), h = (sz / 2).toFixed(1); sp.style.cssText = `position: absolute; left: ${p.x.toFixed(1)}px; top: ${p.y.toFixed(1)}px; width: ${sz}px; height: ${sz}px; margin: -${h}px 0 0 -${h}px; border-radius: 50%; background: rgba(255,240,205,${(0.85 * k).toFixed(2)}); box-shadow: 0 0 10px 3px rgba(241,215,154,${(0.6 * k).toFixed(2)})`; }); }
     }
     if (m.trail.length) this.askPaint();

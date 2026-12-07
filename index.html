@@ -352,6 +352,11 @@ html,body{margin:0;height:100%;background:#03050f;overflow:hidden}
 /* téléphone : le corps de page est bloqué à la taille de l'écran, sinon la scène de 1440 px « déborde »,
    le téléphone élargit la page et le site s'affiche zoomé et coupé */
 body{position:fixed;inset:0;overscroll-behavior:none;touch-action:none}
+/* parallaxe souris : ces valeurs ne se transmettent pas aux enfants (le navigateur ne recalcule que les éléments qui s'en servent) */
+@property --mx{syntax:'*';inherits:false}
+@property --my{syntax:'*';inherits:false}
+@property --dux{syntax:'*';inherits:false}
+@property --duy{syntax:'*';inherits:false}
 #stage{position:absolute;left:50%;top:50%;width:1440px;height:1000px;transform-origin:0 0;--bx:0px;--by:0px}
 /* --- plein écran : la scène garde sa forme, les fonds débordent dans les bandes (--bx / --by calculés dans fit()) --- */
 .page{overflow:visible!important;background:none!important}
@@ -657,7 +662,7 @@ body{position:fixed;inset:0;overscroll-behavior:none;touch-action:none}
   <div class="bleed" aria-hidden="true" style="position: absolute; inset: 0; z-index: 44; pointer-events: none; background: radial-gradient(ellipse 75% 70% at 50% 50%, transparent 55%, rgba(30,18,6,.35) 100%)"></div>
   <div aria-hidden="true" style="position: absolute; inset: 0; pointer-events: none; z-index: 50">
     <div ref="{{trailRef}}"></div>
-    <svg ref="{{cursorRef}}" width="24" height="24" viewBox="0 0 18 18" style="position:absolute;left:-112px;top:-112px;filter:drop-shadow(0 0 7px rgba(241,215,154,0.95))"><path d="M9 0 L11 7 L18 9 L11 11 L9 18 L7 11 L0 9 L7 7 Z" fill="#FFF1CF"></path></svg>
+    <svg ref="{{cursorRef}}" width="24" height="24" viewBox="0 0 18 18" style="position:absolute;left:-112px;top:-112px;will-change:transform;filter:drop-shadow(0 0 7px rgba(241,215,154,0.95))"><path d="M9 0 L11 7 L18 9 L11 11 L9 18 L7 11 L0 9 L7 7 Z" fill="#FFF1CF"></path></svg>
   </div>
 </div>
 </template>
