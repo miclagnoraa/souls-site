@@ -15,6 +15,9 @@ const SOULS = {hole: { name: 'Cygnus X-1', num: 'VII', layout: 'R', at: 5.05, li
 // Descend tous les astres du ciel en profondeur (en pixels). Plus grand = plus bas. 0 = position d'origine.
 const ATLAS_DOWN = 60;
 // Flou maximal des astres lointains (en px). Avant : 4. Plus petit = plus net et plus léger pour l'ordinateur.
+// Entrée / sortie par la fenêtre : true = VRAI flou progressif (la fenêtre se brouille en grossissant, le ciel passe du flou au net).
+// Si ça rame sur ton ordi, mets false : on revient aux « copies floues » en fondu (plus léger, un peu moins beau).
+const VRAI_FLOU = true;
 const BLUR_MAX = 3; // 3 niveaux de flou seulement : net, BLUR_MAX/2, BLUR_MAX
 // Vitesse du voyage à la molette dans le ciel en profondeur. Plus grand = plus rapide. Mettre un nombre négatif pour inverser le sens.
 const WHEEL_SPEED = 0.0025;
@@ -63,7 +66,7 @@ class Component extends DCLogic {
   // Copie FIGÉE et FLOUE d'un élément (la fenêtre ou le ciel), placée juste au-dessus de lui.
   // Le flou est calculé une seule fois ; ensuite on n'anime que transform et opacity (fluide, même dans Safari).
   ghostOf(el, blurPx) {
-    if (window.LITE || !el || !el.parentNode) return null;
+    if (VRAI_FLOU || window.LITE || !el || !el.parentNode) return null;
     const g = el.cloneNode(true);
     g.classList.add('ghost');
     g.style.animation = 'none'; g.style.transition = 'none'; g.style.filter = `blur(${blurPx}px)`;
@@ -132,7 +135,7 @@ class Component extends DCLogic {
 
       winBg: this.state.stage === 'fly' || this.state.stage === 'arrive' ? 'opacity: 0; transition: opacity 2s cubic-bezier(.4,0,.2,1) .4s' : '',
       showWindow: this.state.stage === 'window' || this.state.stage === 'fly' || this.state.stage === 'arrive' || this.state.stage === 'back',
-      windowStyle: this.state.stage === 'fly' || this.state.stage === 'arrive' ? `transform: scale(3.4); opacity: 0; pointer-events: none; will-change: transform, opacity; transition: transform 3.6s cubic-bezier(.45,0,.15,1), opacity ${window.LITE ? '2.2s cubic-bezier(.4,0,.2,1) .9s' : '1.2s ease .4s'}` : this.state.stage === 'back' ? 'transform: scale(1.9); opacity: 0' : this.state.ret ? `will-change: transform, opacity; transition: transform 3.2s cubic-bezier(.3,0,.2,1), opacity ${window.LITE ? '1.8s ease' : '1.8s ease .6s'}` : '',
+      windowStyle: VRAI_FLOU && !window.LITE ? (this.state.stage === 'fly' || this.state.stage === 'arrive' ? 'transform: scale(3.4); opacity: 0; filter: blur(6px); pointer-events: none; will-change: transform, opacity, filter; transition: transform 3.6s cubic-bezier(.45,0,.15,1), filter 2.2s ease .4s, opacity 2.2s cubic-bezier(.4,0,.2,1) .9s' : this.state.stage === 'back' ? 'transform: scale(1.9); opacity: 0; filter: blur(14px)' : this.state.ret ? 'will-change: transform, opacity, filter; transition: transform 3.2s cubic-bezier(.3,0,.2,1), filter 2.6s ease .4s, opacity 1.8s ease' : '') : this.state.stage === 'fly' || this.state.stage === 'arrive' ? `transform: scale(3.4); opacity: 0; pointer-events: none; will-change: transform, opacity; transition: transform 3.6s cubic-bezier(.45,0,.15,1), opacity ${window.LITE ? '2.2s cubic-bezier(.4,0,.2,1) .9s' : '1.2s ease .4s'}` : this.state.stage === 'back' ? 'transform: scale(1.9); opacity: 0' : this.state.ret ? `will-change: transform, opacity; transition: transform 3.2s cubic-bezier(.3,0,.2,1), opacity ${window.LITE ? '1.8s ease' : '1.8s ease .6s'}` : '',
       moonStyle: this.state.stage === 'fly' ? 'transform: scale(1.3); filter: brightness(1.3); transition: transform 3.2s cubic-bezier(.45,0,.25,1), filter 2s ease' : 'animation: moonFloat 11s ease-in-out infinite',
       titleFade: this.state.stage === 'fly' ? 'opacity: 0; transition: opacity 0.6s ease' : '',
       titleStyle: TITLE_FONTS[this.props.titleFont] || TITLE_FONTS['Glimmer of Light'],
@@ -142,7 +145,7 @@ class Component extends DCLogic {
       backToWindow: () => { clearTimeout(this.t1); clearTimeout(this.t2); clearTimeout(this.t3); this.setState({ stage: 'leave', sel: null, intro: true, camZ: -2.2, camX: 0, camY: 0 }); { const gs = this.ghostOf(this.skyEl, 12); if (gs) gs.style.animation = 'skyGhostOut 2s ease both'; } this.t1 = setTimeout(() => { this.setState({ stage: 'back', intro: false }); this.t2 = setTimeout(() => { const gw = this.ghostOf(this.winEl, 14); if (gw) gw.style.opacity = '0'; this.setState({ stage: 'window', ret: true }, () => { if (!gw) return; gw.style.transition = 'transform 3.2s cubic-bezier(.3,0,.2,1)'; gw.style.transform = 'none'; gw.style.animation = 'winGhostOut 3s linear both'; }); this.t3 = setTimeout(() => this.setState({ ret: false }), 3600); }, 60); }, 1900); },
       tripFx: this.state.stage === 'fly' || this.state.stage === 'arrive',
       veilPart: this.state.stage === 'fly' ? 'opacity: 0; transition: opacity 1.4s ease .6s' : '',
-      atlasIn: this.state.stage === 'arrive' ? 'animation: depthIn 2.6s cubic-bezier(.4,0,.2,1) both' : this.state.stage === 'leave' ? 'animation: depthOut 2s ease both' : '',
+      atlasIn: this.state.stage === 'arrive' ? 'animation: depthIn 2.6s cubic-bezier(.4,0,.2,1) both' : this.state.stage === 'leave' ? (VRAI_FLOU && !window.LITE ? 'animation: depthOutBlur 2s ease both' : 'animation: depthOut 2s ease both') : '',
       worldStyle: `transform-origin: 0 0; transform: translate(${this.state.ox}px, ${this.state.oy}px) scale(${this.state.z}); transition: ${this.drag ? 'none' : 'transform .45s cubic-bezier(.2,.7,.2,1)'}`,
       wheel: (e) => { if (this.state.sel || this.state.stage === 'window' || this.state.stage === 'fly' || this.state.stage === 'leave' || this.state.stage === 'back') return; let d = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1); d = Math.max(-120, Math.min(120, d)); clearTimeout(this.tw); this.tw = setTimeout(() => this.setState({ wheeling: false }), 300); this.setState({ intro: false, wheeling: true, camZ: Math.max(-0.9, Math.min(3.55, this.state.camZ + d * WHEEL_SPEED)) }); },
       zoomIn: () => this.setState({ camZ: Math.min(3.55, this.state.camZ + 0.35) }), zoomOut: () => this.setState({ camZ: Math.max(-0.9, this.state.camZ - 0.35) }), zoomReset: () => this.setState({ camX: 0, camY: 0, camZ: 0 }),
@@ -156,7 +159,7 @@ class Component extends DCLogic {
       pickSun: () => { if (this.moved > 6) return; this.diveTo('sun', [-1500, 140, 6.5]); },
       ...Object.fromEntries(ORDER.map((k) => ['pick_' + k, (e) => { if (this.moved > 6) return; const r = e.currentTarget.closest('.page').getBoundingClientRect(); const P = { vega: [-330, -150, 1.0], algol: [150, -250, 1.9], albireo: [-200, 170, 2.8], mira: [380, 270, 3.9] }[k]; this.diveTo(k, P); }])),
       dustStyle: 'transform: translate(var(--dux, 28.7px), var(--duy, 21px)); transition: transform 1.2s ease-out',
-      skyFx: this.state.stage === 'arrive' ? 'animation: skyFocus 4.2s cubic-bezier(.25,.1,.2,1) both; will-change: opacity, transform' : this.state.stage === 'leave' && !window.LITE ? 'animation: skyFade 1s ease both' : '',
+      skyFx: VRAI_FLOU && !window.LITE ? (this.state.stage === 'arrive' ? 'animation: skyFocusBlur 4.2s cubic-bezier(.25,.1,.2,1) both; will-change: filter, transform' : '') : this.state.stage === 'arrive' ?'animation: skyFocus 4.2s cubic-bezier(.25,.1,.2,1) both; will-change: opacity, transform' : this.state.stage === 'leave' && !window.LITE ? 'animation: skyFade 1s ease both' : '',
       skyCls: (this.state.sel && !this.state.closing ? 'sky diving lit-' + this.state.sel : 'sky') + (this.state.stage === 'window' ? ' atWindow' : '') + (this.state.stage === 'window' && !this.state.ret ? ' asleep' : ''),
       diveOn: !!this.state.sel,
       bx: this.state.dx, by: this.state.dy,
