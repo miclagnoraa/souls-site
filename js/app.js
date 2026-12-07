@@ -68,9 +68,21 @@ class Component extends DCLogic {
   }
   // Copie FIGÉE et FLOUE d'un élément (la fenêtre ou le ciel), placée juste au-dessus de lui.
   // Le flou est calculé une seule fois ; ensuite on n'anime que transform et opacity (fluide, même dans Safari).
-  ghostOf(el, blurPx) {
+  // Copie floue SANS retarder le départ : le mouvement démarre d'abord (le navigateur le fait tourner tout seul, fluide),
+  // la copie est posée et floutée à l'image suivante, et ses animations sont avancées du temps écoulé (d = délai négatif)
+  // pour rester parfaitement synchronisées. pre = copie déjà faite avant le changement d'étape (sinon on copie maintenant).
+  ghostLater(el, blurPx, setup, pre) {
+    if (VRAI_FLOU || window.LITE || !el) return;
+    const g0 = pre || el.cloneNode(true), t0 = performance.now();
+    requestAnimationFrame(() => {
+      if (!el.isConnected) return;
+      const g = this.ghostOf(el, blurPx, g0); if (!g) return;
+      setup(g, `-${((performance.now() - t0) / 1000).toFixed(3)}s`);
+    });
+  }
+  ghostOf(el, blurPx, pre) {
     if (VRAI_FLOU || window.LITE || !el || !el.parentNode) return null;
-    const g = el.cloneNode(true);
+    const g = pre || el.cloneNode(true);
     g.classList.add('ghost');
     g.style.animation = 'none'; g.style.transition = 'none'; g.style.filter = `blur(${blurPx}px)`;
     g.style.pointerEvents = 'none'; g.style.willChange = 'transform, opacity';
@@ -78,12 +90,12 @@ class Component extends DCLogic {
     // chaque animation de la copie est arrêtée exactement à l'image où en est l'original
     // (rapide : on lit TOUTES les animations d'un coup, puis on les règle ; avant, ça figeait l'écran ~0,3 s)
     if (document.getAnimations) {
-      const src = [...el.querySelectorAll('*')], pos = new Map([...g.querySelectorAll('*')].map((c, i) => [c, i]));
+      const src = [...el.querySelectorAll('*')], dst = [...g.querySelectorAll('*')], pos = new Map((dst.length === src.length ? dst : []).map((c, i) => [c, i]));
       // document.getAnimations() marche aussi dans Safari (l'option « subtree » n'y est pas sûre)
       const all = document.getAnimations();
       const group = (root) => { const m = new Map(); for (const a of all) { if (a.animationName === undefined || !a.effect || a.effect.pseudoElement) continue; const k = a.effect.target; if (!k || k === root || !root.contains(k)) continue; if (!m.has(k)) m.set(k, []); m.get(k).push(a); } return m; };
       const sa = group(el), da = group(g), jobs = [];
-      for (const [c, list] of da) { const ol = sa.get(src[pos.get(c)]) || []; list.forEach((a, j) => jobs.push([a, ol[j] ? ol[j].currentTime : null])); }
+      for (const [c, list] of da) { const ol = (pos.has(c) && sa.get(src[pos.get(c)])) || []; list.forEach((a, j) => jobs.push([a, ol[j] ? ol[j].currentTime : null])); }
       for (const [a, tm] of jobs) { if (tm != null) a.currentTime = tm; a.pause(); }
     }
     g.getBoundingClientRect(); // fixe l'état de départ avant de lancer les transitions
@@ -122,7 +134,7 @@ class Component extends DCLogic {
   componentWillUnmount() { cancelAnimationFrame(this.raf); clearTimeout(this.t1); clearTimeout(this.tl); clearTimeout(this.tf); clearTimeout(this.tp); clearTimeout(this.tc); clearTimeout(this.tc2); clearTimeout(this.t3); window.removeEventListener('keydown', this.onKey); clearTimeout(this.t2); clearTimeout(this.st); if (this.audio) this.audio.pause(); }
   clampO(ox, oy, z) { const w = 3770 * z, h = 2320 * z; return { ox: w <= 1440 ? (1440 - w) / 2 : Math.min(0, Math.max(1440 - w, ox)), oy: h <= 1000 ? (1000 - h) / 2 : Math.min(0, Math.max(1000 - h, oy)) }; }
   zoomAt(mx, my, z2) { const z = Math.min(2.2, Math.max(0.5, z2)); const wx = (mx - this.state.ox) / this.state.z, wy = (my - this.state.oy) / this.state.z; this.setState({ z, ...this.clampO(mx - wx * z, my - wy * z, z) }); }
-  diveTo(k, P, stop, dur = 2.6) { if (stop === undefined) stop = Math.max(0.42, P[2] * 0.2); this.flightDur = dur; if (!this.chain) this.saved = { camX: this.state.camX, camY: this.state.camY, camZ: this.state.camZ }; this.chain = false; clearTimeout(this.tc2); clearTimeout(this.tf); const lag = Math.max(0, dur - 2.6) * 1000; this.setState({ intro: false, flight: true, camX: P[0], camY: P[1], camZ: P[2] - stop }); clearTimeout(this.tl); this.tl = setTimeout(() => this.setState({ sel: k, dx: 720, dy: 500, n: this.state.n + 1, pg: 0, dir: 1 }), lag); this.tp = setTimeout(() => this.setState({ follow: true, camX: P[0] + 760, camY: P[1] + 300 }), dur * 1000 + 100); this.tf = setTimeout(() => this.setState({ flight: false, creep: false, follow: false }), 6200); }
+  diveTo(k, P, stop, dur = 2.6) { if (stop === undefined) stop = Math.max(0.42, P[2] * 0.2); this.flightDur = dur; if (!this.chain) this.saved = { camX: this.state.camX, camY: this.state.camY, camZ: this.state.camZ }; this.chain = false; clearTimeout(this.tc2); clearTimeout(this.tf); const lag = Math.max(0, dur - 2.6) * 1000; this.setState({ intro: false, flight: true, camX: P[0], camY: P[1], camZ: P[2] - stop }); clearTimeout(this.tl); this.tl = setTimeout(() => this.setState({ sel: k, dx: 720, dy: 500, n: this.state.n + 1, pg: 0, dir: 1 }), Math.max(lag, 50)); /* 50 ms : la caméra part d'abord, la légende (lourde à construire) vient juste après, sans bloquer le départ */ this.tp = setTimeout(() => this.setState({ follow: true, camX: P[0] + 760, camY: P[1] + 300 }), dur * 1000 + 100); this.tf = setTimeout(() => this.setState({ flight: false, creep: false, follow: false }), 6200); }
   // ---- legends read from legendes/<id>.md (see legends.js)
   soul(k) { const L = this.legends && this.legends[k]; return { ...SOULS[k], ...(L && L.name ? { name: L.name } : {}), ...(L && L.line ? { line: L.line } : {}) }; }
   pagesOf(k) { return paginate((this.legends && this.legends[k]) || placeholderLegend()); }
@@ -145,9 +157,9 @@ class Component extends DCLogic {
       titleFade: this.state.stage === 'fly' ? 'opacity: 0; transition: opacity 0.6s ease' : '',
       titleStyle: TITLE_FONTS[this.props.titleFont] || TITLE_FONTS['Glimmer of Light'],
       glowing: false, wStars: W_STARS, moonLightR: Math.round(120 + 160 * ILLUM),
-      enter: () => { if (this.state.stage !== 'window') return; const gw = this.ghostOf(this.winEl, 6); if (gw) gw.style.opacity = '0'; this.setState({ stage: 'fly' }, () => { if (!gw) return; gw.style.transition = 'transform 3.6s cubic-bezier(.45,0,.15,1)'; gw.style.transform = 'scale(3.4)'; gw.style.animation = 'winGhostIn 3.1s linear both'; }); this.t1 = setTimeout(() => { this.setState({ stage: 'arrive', intro: true, camZ: 0 }, () => { const gs = this.ghostOf(this.skyEl, 8); if (gs) gs.style.animation = 'skyGhostIn 4.2s cubic-bezier(.25,.1,.2,1) both'; }); this.t3 = setTimeout(() => this.setState({ intro: false }), 5200); }, 120); this.t2 = setTimeout(() => this.setState({ stage: 'inside' }), 4500); },
+      enter: () => { if (this.state.stage !== 'window') return; const win = this.winEl, pre = !VRAI_FLOU && !window.LITE && win ? win.cloneNode(true) : null; this.setState({ stage: 'fly' }, () => { this.ghostLater(win, 6, (g, d) => { g.style.opacity = '0'; g.style.transition = `transform 3.6s cubic-bezier(.45,0,.15,1) ${d}`; g.style.transform = 'scale(3.4)'; g.style.animation = `winGhostIn 3.1s linear ${d} both`; }, pre); }); this.t1 = setTimeout(() => { this.setState({ stage: 'arrive', intro: true, camZ: 0 }, () => { this.ghostLater(this.skyEl, 8, (g, d) => { g.style.animation = `skyGhostIn 4.2s cubic-bezier(.25,.1,.2,1) ${d} both`; }); }); this.t3 = setTimeout(() => this.setState({ intro: false }), 5200); }, 120); this.t2 = setTimeout(() => this.setState({ stage: 'inside' }), 4500); },
       ...(() => { const t = (a, b) => `transform: translate(calc(var(--mx, 0) * ${a}px), calc(var(--my, 0) * ${b}px)); transition: transform 1.1s cubic-bezier(.2,.7,.2,1);`; return { pxL1: t(-30, -18), pxL2: t(-18, -11), pxL3: t(-8, -5), pxFg: t(40, 24), pxMoon: t(-16, -10), pxVeil: t(22, 12), pxTitle: t(8, 5), pxCurt: t(26, 14), pxRelic: t(14, 9), pxMs: t(6, 4), pxBg: t(-12, -8) }; })(),
-      backToWindow: () => { clearTimeout(this.t1); clearTimeout(this.t2); clearTimeout(this.t3); this.setState({ stage: 'leave', sel: null, intro: true, camZ: -2.2, camX: 0, camY: 0 }); { const gs = this.ghostOf(this.skyEl, 12); if (gs) gs.style.animation = 'skyGhostOut 2s ease both'; } this.t1 = setTimeout(() => { this.setState({ stage: 'back', intro: false }); this.t2 = setTimeout(() => { const gw = this.ghostOf(this.winEl, 14); if (gw) gw.style.opacity = '0'; this.setState({ stage: 'window', ret: true }, () => { if (!gw) return; gw.style.transition = 'transform 3.2s cubic-bezier(.3,0,.2,1)'; gw.style.transform = 'none'; gw.style.animation = 'winGhostOut 3s linear both'; }); this.t3 = setTimeout(() => this.setState({ ret: false }), 3600); }, 60); }, 1900); },
+      backToWindow: () => { clearTimeout(this.t1); clearTimeout(this.t2); clearTimeout(this.t3); { const sky = this.skyEl, pre = !VRAI_FLOU && !window.LITE && sky ? sky.cloneNode(true) : null; this.setState({ stage: 'leave', sel: null, intro: true, camZ: -2.2, camX: 0, camY: 0 }, () => { this.ghostLater(sky, 12, (g, d) => { g.style.animation = `skyGhostOut 2s ease ${d} both`; }, pre); }); } this.t1 = setTimeout(() => { this.setState({ stage: 'back', intro: false }); this.t2 = setTimeout(() => { const win = this.winEl, pre = !VRAI_FLOU && !window.LITE && win ? win.cloneNode(true) : null; this.setState({ stage: 'window', ret: true }, () => { this.ghostLater(win, 14, (g, d) => { g.style.opacity = '0'; g.style.transition = `transform 3.2s cubic-bezier(.3,0,.2,1) ${d}`; g.style.transform = 'none'; g.style.animation = `winGhostOut 3s linear ${d} both`; }, pre); }); this.t3 = setTimeout(() => this.setState({ ret: false }), 3600); }, 60); }, 1900); },
       tripFx: this.state.stage === 'fly' || this.state.stage === 'arrive',
       veilPart: this.state.stage === 'fly' ? 'opacity: 0; transition: opacity 1.4s ease .6s' : '',
       atlasIn: this.state.stage === 'arrive' ? 'animation: depthIn 2.6s cubic-bezier(.4,0,.2,1) both' : this.state.stage === 'leave' ? (VRAI_FLOU && !window.LITE ? 'animation: depthOutBlur 2s ease both' : 'animation: depthOut 2s ease both') : '',
