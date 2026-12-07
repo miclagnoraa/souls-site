@@ -349,6 +349,9 @@ a{color:#D9B86C;text-decoration:none}a:hover{color:#F1D79A}
 .pg p.dc::first-letter{float:left;margin:6px 12px 0 0;font-family:'UnifrakturMaguntia',serif;font-size:74px;line-height:.8;color:#E9C97E;text-shadow:0 0 18px rgba(233,201,126,.35)}
 .pg p.dlg{font-style:italic;color:#BDB6CF !important;padding-left:22px;border-left:1px solid rgba(217,184,108,.4)}
 html,body{margin:0;height:100%;background:#03050f;overflow:hidden}
+/* téléphone : le corps de page est bloqué à la taille de l'écran, sinon la scène de 1440 px « déborde »,
+   le téléphone élargit la page et le site s'affiche zoomé et coupé */
+body{position:fixed;inset:0;overscroll-behavior:none;touch-action:none}
 #stage{position:absolute;left:50%;top:50%;width:1440px;height:1000px;transform-origin:0 0;--bx:0px;--by:0px}
 /* --- plein écran : la scène garde sa forme, les fonds débordent dans les bandes (--bx / --by calculés dans fit()) --- */
 .page{overflow:visible!important;background:none!important}
@@ -357,6 +360,11 @@ html,body{margin:0;height:100%;background:#03050f;overflow:hidden}
 .grain{width:calc(1440px + 2*var(--bx))!important;height:calc(1000px + 2*var(--by))!important}
 .skyOpen,.fxOpen{overflow:visible!important}
 .whiteSoft{inset:calc(-1*var(--by)) calc(-1*var(--bx))}
+/* --- ALLÈGEMENT : le ciel n'est plus dessiné quand il est entièrement caché (rien ne change à l'écran) ---
+   .asleep : derrière la fenêtre d'entrée. .diving : une fois la page de légende arrivée (5,05 s + 2,6 s) ; il réapparaît dès qu'on ferme. */
+.sky.asleep{visibility:hidden}
+@keyframes skyAway{to{visibility:hidden}}
+.sky.diving{animation:skyAway 0s linear 7.8s both}
 .dv,.hush{box-shadow:0 0 0 calc(var(--bx) + var(--by) + 40px) #04050C}
 .fadeDark{box-shadow:0 0 0 calc(var(--bx) + var(--by) + 40px) #03040A}
 /* --- pages de légende en plein écran : le fond et les voiles vont jusqu'aux bords de l'écran --- */

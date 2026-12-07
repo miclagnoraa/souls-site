@@ -70,9 +70,14 @@ class Component extends DCLogic {
     g.style.pointerEvents = 'none'; g.style.willChange = 'transform, opacity';
     el.parentNode.insertBefore(g, el.nextSibling);
     // chaque animation de la copie est arrêtée exactement à l'image où en est l'original
-    const src = [...el.querySelectorAll('*')], dst = [...g.querySelectorAll('*')];
-    const cssAnims = (x) => x.getAnimations ? x.getAnimations().filter((a) => a.animationName !== undefined) : [];
-    src.forEach((o, i) => { const c = dst[i]; if (!c) return; const oa = cssAnims(o); cssAnims(c).forEach((a, j) => { if (oa[j] && oa[j].currentTime != null) a.currentTime = oa[j].currentTime; a.pause(); }); });
+    // (rapide : on lit TOUTES les animations d'un coup, puis on les règle ; avant, ça figeait l'écran ~0,3 s)
+    if (el.getAnimations) {
+      const src = [...el.querySelectorAll('*')], pos = new Map([...g.querySelectorAll('*')].map((c, i) => [c, i]));
+      const group = (root) => { const m = new Map(); for (const a of root.getAnimations({ subtree: true })) { if (a.animationName === undefined || a.effect.pseudoElement || a.effect.target === root) continue; const k = a.effect.target; if (!m.has(k)) m.set(k, []); m.get(k).push(a); } return m; };
+      const sa = group(el), da = group(g), jobs = [];
+      for (const [c, list] of da) { const ol = sa.get(src[pos.get(c)]) || []; list.forEach((a, j) => jobs.push([a, ol[j] ? ol[j].currentTime : null])); }
+      for (const [a, tm] of jobs) { if (tm != null) a.currentTime = tm; a.pause(); }
+    }
     g.getBoundingClientRect(); // fixe l'état de départ avant de lancer les transitions
     g.addEventListener('animationend', (e) => { if (e.target === g) g.remove(); });
     return g;
@@ -144,7 +149,7 @@ class Component extends DCLogic {
       ...Object.fromEntries(ORDER.map((k) => ['pick_' + k, (e) => { if (this.moved > 6) return; const r = e.currentTarget.closest('.page').getBoundingClientRect(); const P = { vega: [-330, -150, 1.0], algol: [150, -250, 1.9], albireo: [-200, 170, 2.8], mira: [380, 270, 3.9] }[k]; this.diveTo(k, P); }])),
       dustStyle: 'transform: translate(var(--dux, 28.7px), var(--duy, 21px)); transition: transform 1.2s ease-out',
       skyFx: this.state.stage === 'arrive' ? 'animation: skyFocus 4.2s cubic-bezier(.25,.1,.2,1) both; will-change: opacity, transform' : this.state.stage === 'leave' && !window.LITE ? 'animation: skyFade 1s ease both' : '',
-      skyCls: (this.state.sel && !this.state.closing ? 'sky diving lit-' + this.state.sel : 'sky') + (this.state.stage === 'window' ? ' atWindow' : ''),
+      skyCls: (this.state.sel && !this.state.closing ? 'sky diving lit-' + this.state.sel : 'sky') + (this.state.stage === 'window' ? ' atWindow' : '') + (this.state.stage === 'window' && !this.state.ret ? ' asleep' : ''),
       diveOn: !!this.state.sel,
       bx: this.state.dx, by: this.state.dy,
       motes0: Array.from({ length: 1 }, (_, i) => {
