@@ -87,7 +87,8 @@ class Block {
     }
     const kids = t.localName === 'template' ? Array.from(t.content.childNodes) : Array.from(t.childNodes);
     const inner = new Block(kids, el, null, scope);
-    this.bindings.push({ kind: 'sub', block: inner });
+    // on ne repasse dans cet élément au rendu suivant que s'il contient quelque chose qui peut changer
+    if (inner.bindings.length) this.bindings.push({ kind: 'sub', block: inner });
     return el;
   }
   updateOne(b, scope) {
