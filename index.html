@@ -373,6 +373,14 @@ body{position:fixed;inset:0;overscroll-behavior:none;touch-action:none}
 /* --- ALLÈGEMENT : le ciel n'est plus dessiné quand il est entièrement caché (rien ne change à l'écran) ---
    .asleep : derrière la fenêtre d'entrée. .diving : une fois la page de légende arrivée (5,05 s + 2,6 s) ; il réapparaît dès qu'on ferme. */
 .sky.asleep{visibility:hidden}
+/* --- SAFARI sur ordinateur (classe html.safari, voir js/app.js) — mesuré dans Safari ---
+   1) halos du ciel : le flou est remplacé par un dégradé plus large et plus doux (même aspect, Safari n'a plus de flou à recalculer) */
+html.safari .sky [style*="filter: blur(8px)"]{filter:none!important;transform:scale(1.2);background:radial-gradient(circle closest-side,rgba(246,226,180,.24),rgba(246,226,180,.1) 50%,rgba(246,226,180,0))!important}
+html.safari .sky [style*="filter: blur(30px)"]{filter:none!important;transform:scale(1.1,1.3)}
+html.safari .sky [style*="filter: blur(40px)"]{filter:none!important;transform:scale(1.08,1.14)}
+/* 2) retour à la fenêtre : au lieu d'effacer le ciel entier, un voile de la couleur du fond se pose dessus en fondu */
+@keyframes coverIn{from{opacity:0}to{opacity:1}}
+html.safari .sky.leaving::after{content:"";position:absolute;z-index:3000;pointer-events:none;inset:calc(-1*var(--by)) calc(-1*var(--bx));background:radial-gradient(1728px 1000px at calc(720px + var(--bx)) calc(400px + var(--by)),#0D1A3C 0%,#081230 45%,#040818 100%);animation:coverIn 2s ease both}
 @keyframes skyAway{to{visibility:hidden}}
 .sky.diving{animation:skyAway 0s linear 7.8s both}
 .dv,.hush{box-shadow:0 0 0 calc(var(--bx) + var(--by) + 40px) #04050C}
