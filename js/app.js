@@ -1,0 +1,141 @@
+import { DCLogic } from './dc-lite.js';
+import { loadLegends, paginate, placeholderLegend } from './legends.js';
+
+
+const TRACKS = [
+  { name: 'I · Vastness', src: 'assets/music/vastness.mp4' },
+  { name: 'II · Horizon', src: 'assets/music/horizon.mp4' },
+  { name: 'III · Nocturne', src: 'assets/music/nocturne.mp4' },
+  { name: 'IV · Elegy', src: 'assets/music/elegy.mp4' },
+  { name: 'V · Lament', src: 'assets/music/lament.mp4' },
+];
+const PHASE = (() => { const p = ((Date.now() - Date.UTC(2000, 0, 6, 18, 14)) / 864e5 / 29.530588853) % 1; return p < 0 ? p + 1 : p; })();
+const MOON_SHADOW = (() => { const p = PHASE, rx = (150 * Math.abs(Math.cos(2 * Math.PI * p))).toFixed(1); if (p > 0.47 && p < 0.53) return ''; if (p < 0.5) return `M150 0 A150 150 0 0 0 150 300 A${rx} 150 0 0 ${p < 0.25 ? 0 : 1} 150 0 Z`; return `M150 0 A150 150 0 0 1 150 300 A${rx} 150 0 0 ${p < 0.75 ? 0 : 1} 150 0 Z`; })();
+const SOULS = {hole: { name: 'Cygnus X-1', num: 'VII', layout: 'R', at: 5.05, line: 'The light that was taken', cons: 'BLACK HOLE', halo: 'radial-gradient(closest-side, #00000088, #FFB07822 60%, transparent)' },sun: { name: 'Sun', num: 'VI', layout: 'L', at: 5.05, line: 'The light that never sleeps', cons: 'SOL', halo: 'radial-gradient(closest-side, #FFD98A66, #F5B54422 60%, transparent)' },moon: { name: 'Moon', num: 'V', layout: 'R', at: 5.05, line: 'The promise that was broken', cons: 'LUNA', halo: 'radial-gradient(closest-side, #E9ECFF66, #F4D58A22 60%, transparent)' },albireo: { name: 'Albireo', num: 'I', layout: 'L', at: 5.05, line: 'Two hearts, one gold, one blue', cons: 'CYGNUS', halo: 'radial-gradient(closest-side, #F4C66A55, #8FB4FF22 60%, transparent)' },algol: { name: 'Algol', num: 'II', layout: 'R', at: 5.05, line: 'The demon star that blinks', cons: 'PERSEUS', halo: 'radial-gradient(closest-side, #E9EEFF55, #E9EEFF22 60%, transparent)' },mira: { name: 'Mira', num: 'III', layout: 'L', at: 5.05, line: 'She who fades and returns', cons: 'CETUS', halo: 'radial-gradient(closest-side, #FF9A7A55, #FF9A7A22 60%, transparent)' },vega: { name: 'Vega', num: 'IV', layout: 'R', at: 5.05, line: 'The harp that opened a door', cons: 'LYRA', halo: 'radial-gradient(closest-side, #DDE6FF55, #DDE6FF22 60%, transparent)' }};
+// Descend tous les astres du ciel en profondeur (en pixels). Plus grand = plus bas. 0 = position d'origine.
+const ATLAS_DOWN = 60;
+// Vitesse du voyage à la molette dans le ciel en profondeur. Plus grand = plus rapide. Mettre un nombre négatif pour inverser le sens.
+const WHEEL_SPEED = 0.0025;
+const PMAP = { vega: [[-330, -150, 1.0]], algol: [[150, -250, 1.9]], albireo: [[-200, 170, 2.8]], mira: [[380, 270, 3.9]], moon: [[380, -170, 1.45]], sun: [[-1500, 140, 6.5]], hole: [[1700, 980, 6.2], 1.35, 3.6] };
+const ORDER = ['albireo', 'algol', 'mira', 'vega', 'moon', 'sun', 'hole'];
+const TITLE_FONTS = {
+  'Glimmer of Light': "font-family:'Glimmer of Light',serif;font-size:44px;font-weight:400;letter-spacing:.01em",
+  'Cormorant Garamond': "font-family:'Cormorant Garamond',serif;font-size:58px;font-weight:300;font-style:italic;letter-spacing:.01em",
+  'Italiana': "font-family:'Italiana',serif;font-size:50px;letter-spacing:.08em",
+  'Cormorant Unicase': "font-family:'Cormorant Unicase',serif;font-size:52px;font-weight:300;letter-spacing:.05em",
+  'Pinyon Script': "font-family:'Pinyon Script',cursive;font-size:64px",
+  'IM Fell English': "font-family:'IM Fell English',serif;font-style:italic;font-size:52px",
+  'Cinzel Decorative': "font-family:'Cinzel Decorative',serif;font-size:40px;letter-spacing:.03em",
+};
+const ROMAN = ['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII','XIV','XV','XVI','XVII','XVIII','XIX','XX'];
+const HEADER_FONTS = {
+  'Cinzel Decorative': "font-family:'Cinzel Decorative',serif;font-size:30px;letter-spacing:.03em",
+  'IM Fell English': "font-family:'IM Fell English',serif;font-style:italic;font-size:36px",
+  'Pinyon Script': "font-family:'Pinyon Script',cursive;font-size:46px",
+  'Cormorant Garamond': "font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:300;font-size:38px",
+};
+const NAME_FONTS = {
+  'Cormorant Unicase': "font-family:'Cormorant Unicase',serif;font-weight:300;font-size:60px;letter-spacing:.06em;line-height:1.05",
+  'Italiana': "font-family:'Italiana',serif;font-size:58px;letter-spacing:.12em",
+  'Great Vibes': "font-family:'Great Vibes',cursive;font-size:70px;line-height:1.1",
+  'Pinyon Script': "font-family:'Pinyon Script',cursive;font-size:68px;line-height:1.1",
+  'Cinzel Decorative': "font-family:'Cinzel Decorative',serif;font-size:42px",
+  'IM Fell English': "font-family:'IM Fell English',serif;font-style:italic;font-size:52px",
+  'MedievalSharp': "font-family:'MedievalSharp',serif;font-size:48px",
+};
+const ILLUM = (1 - Math.cos(2 * Math.PI * PHASE)) / 2;
+const hash = (i) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+const W_STARS = Array.from({ length: 90 }, (_, i) => {
+  const x = 210 + hash(i + 40) * 1020, y = 60 + hash(i + 41) * 760, r = 0.6 + hash(i + 42) * 1.3, o = 0.3 + 0.6 * hash(i + 43);
+  return { x: x.toFixed(1), y: y.toFixed(1), r: r.toFixed(2), o: o.toFixed(2), cls: hash(i + 44) > 0.7 ? 'tw' : '' };
+}).filter((s) => !(Math.abs(s.x - 720) < 140 && Math.abs(s.y - 300) < 140));
+
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { trail: [], cx: -100, cy: -100, camX: 0, camY: 0, camZ: -2.2, intro: false, ox: 0, oy: 0, z: 1, sel: null, closing: false, dx: 720, dy: 500, n: 0, sealed: false, playing: false, trk: 0, stage: 'window', pg: 0, dir: 1 }; this.lastMove = 0; this.moved = 0; this.audioRef = (el) => { this.audio = el; }; }
+  componentDidMount() { loadLegends(Object.keys(SOULS)).then((L) => { this.legends = L; this.setState({}); });  this.onKey = (e) => { if (!this.state.sel) return; if (e.key === 'ArrowRight' && this.state.pg < this.nPages() - 1) this.setState({ pg: this.state.pg + 1, dir: 2 }); if (e.key === 'ArrowLeft' && this.state.pg > 0) this.setState({ pg: this.state.pg - 1, dir: -1 }); }; window.addEventListener('keydown', this.onKey); this.lastMove = 0; this.decay = setInterval(() => { if (this.state.trail.length && Date.now() - this.lastMove > 40) this.setState({ trail: this.state.trail.slice(2) }); }, 40); }
+  componentWillUnmount() { clearInterval(this.decay); clearTimeout(this.t1); clearTimeout(this.tl); clearTimeout(this.tf); clearTimeout(this.tp); clearTimeout(this.tc); clearTimeout(this.tc2); clearTimeout(this.t3); window.removeEventListener('keydown', this.onKey); clearTimeout(this.t2); clearTimeout(this.st); if (this.audio) this.audio.pause(); }
+  clampO(ox, oy, z) { const w = 3770 * z, h = 2320 * z; return { ox: w <= 1440 ? (1440 - w) / 2 : Math.min(0, Math.max(1440 - w, ox)), oy: h <= 1000 ? (1000 - h) / 2 : Math.min(0, Math.max(1000 - h, oy)) }; }
+  zoomAt(mx, my, z2) { const z = Math.min(2.2, Math.max(0.5, z2)); const wx = (mx - this.state.ox) / this.state.z, wy = (my - this.state.oy) / this.state.z; this.setState({ z, ...this.clampO(mx - wx * z, my - wy * z, z) }); }
+  diveTo(k, P, stop, dur = 2.6) { if (stop === undefined) stop = Math.max(0.42, P[2] * 0.2); this.flightDur = dur; if (!this.chain) this.saved = { camX: this.state.camX, camY: this.state.camY, camZ: this.state.camZ }; this.chain = false; clearTimeout(this.tc2); clearTimeout(this.tf); const lag = Math.max(0, dur - 2.6) * 1000; this.setState({ intro: false, flight: true, camX: P[0], camY: P[1], camZ: P[2] - stop }); clearTimeout(this.tl); this.tl = setTimeout(() => this.setState({ sel: k, dx: 720, dy: 500, n: this.state.n + 1, pg: 0, dir: 1 }), lag); this.tp = setTimeout(() => this.setState({ follow: true, camX: P[0] + 760, camY: P[1] + 300 }), dur * 1000 + 100); this.tf = setTimeout(() => this.setState({ flight: false, creep: false, follow: false }), 6200); }
+  // ---- legends read from legendes/<id>.md (see legends.js)
+  soul(k) { const L = this.legends && this.legends[k]; return { ...SOULS[k], ...(L && L.name ? { name: L.name } : {}), ...(L && L.line ? { line: L.line } : {}) }; }
+  pagesOf(k) { return paginate((this.legends && this.legends[k]) || placeholderLegend()); }
+  nPages() { return this.state.sel ? this.pagesOf(this.state.sel).length : 1; }
+  pageBox() {
+    const k = this.state.sel || 'albireo', all = this.pagesOf(k), i = Math.min(this.state.pg, all.length - 1);
+    return { __key: k + ':' + i, first: i === 0, later: i > 0, last: i === all.length - 1,
+      paras: all[i].map((q, j) => ({ text: q.text, cls: [q.dlg ? 'dlg' : '', i === 0 && j === 0 && !q.dlg ? 'dc' : ''].join(' ').trim() })) };
+  }
+  renderVals() {
+    return {
+      trail: this.state.trail.map((p, i, all) => { const k = (i + 1) / all.length; const sz = (1.5 + 5.5 * k * k).toFixed(1); return { x: p.x.toFixed(1), y: p.y.toFixed(1), s: sz, h: (sz / 2).toFixed(1), o: (0.85 * k).toFixed(2), g: (0.6 * k).toFixed(2) }; }),
+      cursorStyle: `position:absolute;left:${this.state.cx - 12}px;top:${this.state.cy - 12}px;filter:drop-shadow(0 0 7px rgba(241,215,154,0.95))`,
+      track: (e) => { if (this.drag) { const dx = (e.clientX - this.drag.x) / (window.STAGE_SCALE || 1), dy = (e.clientY - this.drag.y) / (window.STAGE_SCALE || 1); this.moved = Math.max(this.moved, Math.abs(dx) + Math.abs(dy)); this.setState({ camX: Math.max(-900, Math.min(900, this.drag.cx - dx / 1.05)), camY: Math.max(-600, Math.min(600, this.drag.cy - dy / 1.05)) }); } const r = e.currentTarget.getBoundingClientRect(); const x = (e.clientX - r.left) * 1440 / r.width, y = (e.clientY - r.top) * 1000 / r.height; this.lastMove = Date.now(); this.setState({ cx: x, cy: y, trail: [...this.state.trail, { x, y }].slice(-18) }); },
+      hideCursor: () => { this.drag = null; this.setState({ cx: -100, cy: -100, trail: [] }); },
+
+      winBg: this.state.stage === 'fly' || this.state.stage === 'arrive' ? 'opacity: 0; transition: opacity 1s ease .15s' : '',
+      showWindow: this.state.stage === 'window' || this.state.stage === 'fly' || this.state.stage === 'arrive' || this.state.stage === 'back',
+      windowStyle: this.state.stage === 'fly' || this.state.stage === 'arrive' ? 'transform: scale(4.2); opacity: 0; filter: blur(10px); pointer-events: none; will-change: transform, opacity, filter; transition: transform 3s cubic-bezier(.5,0,.25,1), filter 1.6s ease .2s, opacity 1.5s ease .9s' : this.state.stage === 'back' ? 'transform: scale(1.9); opacity: 0; filter: blur(14px)' : this.state.ret ? 'transition: transform 3.2s cubic-bezier(.3,0,.2,1), filter 2.6s ease .4s, opacity 1.8s ease' : '',
+      moonStyle: this.state.stage === 'fly' ? 'transform: scale(1.3); filter: brightness(1.3); transition: transform 3.2s cubic-bezier(.45,0,.25,1), filter 2s ease' : 'animation: moonFloat 11s ease-in-out infinite',
+      titleFade: this.state.stage === 'fly' ? 'opacity: 0; transition: opacity 0.6s ease' : '',
+      titleStyle: TITLE_FONTS[this.props.titleFont] || TITLE_FONTS['Glimmer of Light'],
+      glowing: false, wStars: W_STARS, moonLightR: Math.round(120 + 160 * ILLUM),
+      enter: () => { if (this.state.stage !== 'window') return; this.setState({ stage: 'fly' }); this.t1 = setTimeout(() => { this.setState({ stage: 'arrive', intro: true, camZ: 0 }); this.t3 = setTimeout(() => this.setState({ intro: false }), 5200); }, 120); this.t2 = setTimeout(() => this.setState({ stage: 'inside' }), 4200); },
+      ...(() => { const mx = this.state.cx < 0 ? 0 : (this.state.cx - 720) / 720, my = this.state.cy < 0 ? 0 : (this.state.cy - 500) / 500; const t = (a, b) => `transform: translate(${(mx * a).toFixed(1)}px, ${(my * b).toFixed(1)}px); transition: transform 1.1s cubic-bezier(.2,.7,.2,1);`; return { pxL1: t(-30, -18), pxL2: t(-18, -11), pxL3: t(-8, -5), pxFg: t(40, 24), pxMoon: t(-16, -10), pxVeil: t(22, 12), pxTitle: t(8, 5), pxCurt: t(26, 14), pxRelic: t(14, 9), pxMs: t(6, 4), pxBg: t(-12, -8) }; })(),
+      backToWindow: () => { clearTimeout(this.t1); clearTimeout(this.t2); clearTimeout(this.t3); this.setState({ stage: 'leave', sel: null, intro: true, camZ: -2.2, camX: 0, camY: 0 }); this.t1 = setTimeout(() => { this.setState({ stage: 'back', intro: false }); this.t2 = setTimeout(() => { this.setState({ stage: 'window', ret: true }); this.t3 = setTimeout(() => this.setState({ ret: false }), 3600); }, 60); }, 1900); },
+      tripFx: this.state.stage === 'fly' || this.state.stage === 'arrive',
+      veilPart: this.state.stage === 'fly' ? 'opacity: 0; transition: opacity 1.4s ease .6s' : '',
+      atlasIn: this.state.stage === 'arrive' ? 'animation: depthIn 1.2s ease both' : this.state.stage === 'leave' ? 'animation: depthOut 2s ease both' : '',
+      worldStyle: `transform-origin: 0 0; transform: translate(${this.state.ox}px, ${this.state.oy}px) scale(${this.state.z}); transition: ${this.drag ? 'none' : 'transform .45s cubic-bezier(.2,.7,.2,1)'}`,
+      wheel: (e) => { if (this.state.sel || this.state.stage === 'window' || this.state.stage === 'fly' || this.state.stage === 'leave' || this.state.stage === 'back') return; let d = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1); d = Math.max(-120, Math.min(120, d)); clearTimeout(this.tw); this.tw = setTimeout(() => this.setState({ wheeling: false }), 300); this.setState({ intro: false, wheeling: true, camZ: Math.max(-0.9, Math.min(3.55, this.state.camZ + d * WHEEL_SPEED)) }); },
+      zoomIn: () => this.setState({ camZ: Math.min(3.55, this.state.camZ + 0.35) }), zoomOut: () => this.setState({ camZ: Math.max(-0.9, this.state.camZ - 0.35) }), zoomReset: () => this.setState({ camX: 0, camY: 0, camZ: 0 }),
+      zoomLabel: `${Math.round(100 + this.state.camZ * 100)}%`,
+      lay: (() => { const o = {}; const L = { vega: [-330, -150, 1.0], algol: [150, -250, 1.9], albireo: [-200, 170, 2.8], mira: [380, 270, 3.9], moon: [380, -170, 1.45], heart: [-900, 520, 4.4], sun: [-1500, 140, 6.5], hole: [1700, 980, 6.2], mist1: [0, 0, 1.6], mist2: [0, 0, 3.2], f1: [0, 0, 2.2], f2: [0, 0, 5.5], f3: [0, 0, 13], fg: [0, 0, 0.75] }; const drag = !!this.drag; for (const k in L) { const [wx, wy, d] = L[k]; const n = d - this.state.camZ; const s = 1.6 / n; const mxp = this.state.cx < 0 || this.state.sel ? 0 : (720 - this.state.cx) / 720, myp = this.state.cy < 0 || this.state.sel ? 0 : (500 - this.state.cy) / 500; const x = 720 + (wx - this.state.camX + mxp * 120) * s, y = 500 + (this.state.flight || this.state.sel ? 0 : ATLAS_DOWN) + (wy - this.state.camY + myp * 70) * s; const op = n < 0.2 ? 0 : n < 0.42 ? (n - 0.2) / 0.22 : 1; const bl = k === 'fg' || k === 'sun' || k === 'hole' ? 0 : n > 2 && !k.startsWith('f') && !k.startsWith('mist') ? Math.min(4, (n - 2) * 1.6) : 0; const dim = k === 'hole' ? 0.75 : k.startsWith('f') || k === 'sun' || k === 'moon' || k.startsWith('mist') ? 1 : Math.max(0.42, 1 - Math.max(0, n - 1.8) * 0.2); o[k] = `z-index: ${Math.max(1, Math.round(2000 - n * 100))}; transform: translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) scale(${s.toFixed(3)}); opacity: ${op.toFixed(2)}; filter: ${bl ? `blur(${bl.toFixed(1)}px) ` : ''}brightness(${dim.toFixed(2)}); pointer-events: ${op < 0.3 ? 'none' : 'auto'}; transition: ${this.state.follow ? 'transform 3s cubic-bezier(.4,0,.6,1)' : this.state.creep ? 'transform 3s cubic-bezier(.3,0,.4,1)' : this.state.push ? 'transform 1.7s cubic-bezier(.5,0,.85,.55), opacity 1.1s ease .3s' : this.state.flight ? `transform ${this.flightDur || 2.6}s cubic-bezier(.3,.05,.35,1), opacity 1.6s ease .8s` : this.state.wheeling ? 'transform .5s cubic-bezier(.2,.7,.2,1), opacity .5s, filter .5s' : this.state.intro ? 'transform 5s cubic-bezier(.15,.55,.1,1), opacity 4s ease, filter 4s ease' : drag ? 'none' : 'transform .9s cubic-bezier(.2,.7,.2,1), opacity .9s, filter .9s'}`; } return o; })(),
+      moonShadow: MOON_SHADOW,
+      sealedStyle: this.state.sealed ? 'opacity: 1' : 'opacity: 0; transition: opacity .6s',
+      pickMoon: () => { if (this.moved > 6) return; this.diveTo('moon', [380, -170, 1.45]); },
+      pickHole: () => { if (this.moved > 6) return; this.diveTo('hole', [1700, 980, 6.2], 1.35, 3.6); },
+      pickSun: () => { if (this.moved > 6) return; this.diveTo('sun', [-1500, 140, 6.5]); },
+      ...Object.fromEntries(ORDER.map((k) => ['pick_' + k, (e) => { if (this.moved > 6) return; const r = e.currentTarget.closest('.page').getBoundingClientRect(); const P = { vega: [-330, -150, 1.0], algol: [150, -250, 1.9], albireo: [-200, 170, 2.8], mira: [380, 270, 3.9] }[k]; this.diveTo(k, P); }])),
+      dustStyle: `transform: translate(${((720 - this.state.cx) * 0.035).toFixed(1)}px, ${((500 - this.state.cy) * 0.035).toFixed(1)}px); transition: transform 1.2s ease-out`,
+      skyFx: this.state.stage === 'arrive' ? 'animation: skyFocus 3.4s cubic-bezier(.3,0,.2,1) both' : '',
+      skyCls: this.state.sel && !this.state.closing ? 'sky diving lit-' + this.state.sel : 'sky',
+      diveOn: !!this.state.sel,
+      bx: this.state.dx, by: this.state.dy,
+      motes0: Array.from({ length: 1 }, (_, i) => {
+        const x = this.state.dx, y = this.state.dy, a = i * 2.39996, r = 320 + ((i * 97) % 700);
+        const x0 = x + Math.cos(a) * r * 1.2, y0 = y + Math.sin(a) * r * 0.8;
+        const ea = i * 1.7, er = 6 + (i * 13) % 46, ex = x + Math.cos(ea) * er, ey = y + Math.sin(ea) * er * 0.8;
+        const cx = (x0 + ex) / 2 - Math.sin(a) * r * 0.45, cy = (y0 + ey) / 2 + Math.cos(a) * r * 0.45;
+        const big = i % 7 === 0, sz = big ? 12 : 1.5 + (i % 4);
+        return { c: big ? 'gst star' : 'gst', s: `offset-path: path('M${x0.toFixed(0)} ${y0.toFixed(0)} Q${cx.toFixed(0)} ${cy.toFixed(0)} ${ex.toFixed(0)} ${ey.toFixed(0)}'); width: ${sz}px; height: ${sz}px; animation: gather ${(2.4 + (i % 5) * 0.18).toFixed(2)}s cubic-bezier(.45,0,.25,1) ${(0.9 + (i % 11) * 0.08).toFixed(2)}s both, twinkleG ${(1.2 + (i % 4) * 0.3).toFixed(1)}s ease-in-out ${(2.6 + (i % 6) * 0.1).toFixed(1)}s infinite` };
+      }),
+      headerFontStyle: HEADER_FONTS[this.props.headerFont] || HEADER_FONTS['Cinzel Decorative'],
+      nameFontStyle: NAME_FONTS[this.props.nameFont] || NAME_FONTS['Cormorant Unicase'],
+      pageBox: [this.pageBox()],
+      pageAnim: this.state.pg === 0 && this.state.dir === 1 ? '--b: 6.8s; --s: .16s' : '--b: .05s; --s: .06s',
+      pageLabel: `${ROMAN[this.state.pg] || this.state.pg + 1} / ${ROMAN[this.nPages() - 1] || this.nPages()}`,
+      atFirst: this.state.pg === 0, atLast: this.state.pg === this.nPages() - 1,
+      cornerStyle: this.state.pg === this.nPages() - 1 ? 'display: none' : '',
+      prevPage: () => { if (this.state.pg > 0) this.setState({ pg: this.state.pg - 1, dir: -1 }); },
+      nextPage: () => { if (this.state.pg < this.nPages() - 1) this.setState({ pg: this.state.pg + 1, dir: 2 }); },
+      diveStyle: `--x:${this.state.dx}px;--y:${this.state.dy}px;animation-delay:${(this.state.sel && SOULS[this.state.sel].at) || 3.5}s;`,
+      p: this.soul(this.state.sel || 'albireo'),
+      is: { hole: this.state.sel === 'hole', sun: this.state.sel === 'sun', moon: this.state.sel === 'moon', albireo: this.state.sel === 'albireo', algol: this.state.sel === 'algol', mira: this.state.sel === 'mira', vega: this.state.sel === 'vega' },
+      closeDive: () => { if (this.state.closing) return; clearTimeout(this.tp); this.setState({ follow: false, creep: false, push: false, flight: false, closing: true, intro: true, ...(this.saved || { camX: 0, camY: 0, camZ: 0 }) }); clearTimeout(this.tc); this.tc = setTimeout(() => { this.setState({ sel: null, closing: false }); this.tc2 = setTimeout(() => this.setState({ intro: false }), 3000); }, 1900); },
+      hushStyle: this.state.closing ? 'animation: hushOut 1.9s ease both' : '',
+      closeWrap: this.state.closing ? 'position: absolute; inset: 0; z-index: 30; opacity: 0; filter: blur(10px); transform: scale(1.03); transition: opacity 1.7s ease, filter 1.7s ease, transform 1.7s ease' : 'position: absolute; inset: 0; z-index: 30; opacity: 1',
+      dvClose: this.state.closing ? 'animation: softOut 1.6s cubic-bezier(.4,0,.6,1) both' : '',
+      nextSoul: () => { if (this.state.closing) return; const i = ORDER.indexOf(this.state.sel), k = ORDER[(i + 1) % ORDER.length]; clearTimeout(this.tp); this.setState({ closing: true, follow: false }); clearTimeout(this.tc); this.tc = setTimeout(() => { this.setState({ sel: null, closing: false }); this.chain = true; const p = PMAP[k]; this.diveTo(k, p[0], p[1], p[2]); }, 1500); },
+      down: (e) => { if (this.state.sel || this.state.stage === 'window' || this.state.stage === 'fly' || this.state.stage === 'leave' || this.state.stage === 'back') return; this.drag = { x: e.clientX, y: e.clientY, cx: this.state.camX, cy: this.state.camY }; this.moved = 0; },
+      up: () => { this.drag = null; },
+      playing: this.state.playing ? 'true' : 'false', noteColor: this.state.playing ? '#F1D79A' : '#8E8AA8',
+      trackName: TRACKS[this.state.trk].name, trackSrc: TRACKS[this.state.trk].src,
+      toggleMusic: () => { if (!this.audio) return; if (this.state.playing) { this.audio.pause(); this.setState({ playing: false }); } else { this.audio.volume = 0.6; const pr = this.audio.play(); if (pr && pr.catch) pr.catch(() => {}); this.setState({ playing: true }); } },
+      nextTrack: () => { const t = (this.state.trk + 1) % TRACKS.length; this.setState({ trk: t }, () => { if (this.audio && this.state.playing) { this.audio.load(); const pr = this.audio.play(); if (pr && pr.catch) pr.catch(() => {}); } }); },
+      audioRef: this.audioRef,
+    };
+  }
+}
+
+export default Component;

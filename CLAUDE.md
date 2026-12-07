@@ -1,0 +1,41 @@
+# Souls found Their way Home in DarknesS
+
+Contexte pour Claude Code. L'autrice est étudiante en L3 Culture & Communication, elle débute en code (VS Code sur Mac, GitHub Desktop). Réponds-lui en français, explique simplement, une étape à la fois.
+
+## Le projet
+Site-recueil romantasy : chaque astre est une âme dont la Lune garde la légende. On regarde le ciel par une fenêtre, on touche la Lune, on entre dans un ciel en profondeur (« Atlas of the Souls »), on touche un astre et on entre dans sa légende (livre à pages).
+
+**Règle absolue : ne jamais écrire ses histoires.** Les légendes sont les siennes. Dans le texte, uniquement des [placeholders entre crochets] ou de vrais faits astronomiques.
+
+## Fichiers
+- `index.html` : styles + toute la page dans `<template id="tpl">`. Les `{{trous}}` sont remplis par `js/app.js`.
+  - `<sc-if value="{{x}}">` = affiché si x est vrai ; `<sc-for list="{{xs}}" as="item">` = répété.
+- `js/app.js` : toute la logique (classe `Component`, `renderVals()` renvoie les valeurs des trous ; `setState` redessine).
+  - `SOULS` (noms, numéros, sous-titres), `PMAP` / `ORDER` (position des astres et ordre de « Next soul »), `TRACKS` (musiques).
+- `js/dc-lite.js` : mini moteur de template (pas de dépendance). À ne modifier que si nécessaire.
+- `js/legends.js` : lit `legendes/<id>.md` et découpe en pages (`FIRST_PAGE`, `OTHER_PAGES` en caractères).
+- `legendes/*.md` : ses légendes (albireo, algol, mira, vega, moon, sun, hole).
+- `assets/music/*.mp4` (AAC, musiques générées), `assets/fonts/glimmer.otf` (police du titre, licence à vérifier avant mise en ligne publique).
+
+La scène fait 1440 × 1000 px et est mise à l'échelle de la fenêtre (`window.STAGE_SCALE`). Les coordonnées souris dans `track` sont converties en coordonnées de scène.
+
+## Choix validés (ne pas défaire sans qu'elle le demande)
+- Titre « Souls / found their way home in / DarknesS » en Glimmer of Light ; ligne du milieu en minuscules.
+- Fenêtre d'entrée avec voiles légers ; sortie de fenêtre floue directement dans le ciel en profondeur, le flou s'enlève.
+- Ciel en profondeur : calques `.layer` (parallaxe, flou selon la profondeur), conteneur du ciel en `z-index:0; isolation:isolate` (sinon des astres passent devant la fenêtre et les légendes).
+- Transition vers un astre : filaments de lune qui ondulent, caméra qui suit, fondu blanc AVANT de voir le fond de la légende, arrivée par la gauche.
+- Lune opaque ; au survol de MOON : « The promise that was broken ».
+- Pages de légende avec voiles sur les côtés, lettrine, boutons ‹ › et flèches du clavier.
+- Musique « Vastness » en premier.
+
+## Refusé (ne pas reproposer)
+Filaments sortant de derrière l'astre, zoom sur les filaments, battements de cœur, naissance d'étoile, brume, scintillement du nom, étoiles de vitesse, statue derrière le texte, rideaux en velours (elle veut des voiles), trou noir façon Saturne, étoile filante qui file et disparaît.
+
+## À faire ensuite (avec elle)
+1. Version mobile (écran vertical, tactile : drag au doigt, pas de survol).
+2. Ajustements fins des transitions en regardant le résultat en direct.
+3. Mise en ligne sur GitHub Pages.
+4. Questions ouvertes : garder le Soleil ? formulation « a soul that found its way home » ? licence de la police Glimmer of Light.
+
+## Tester
+Ouvrir avec Live Server (les modules JS ne marchent pas en `file://`). Pas de build, pas de npm.
