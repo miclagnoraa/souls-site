@@ -15,9 +15,12 @@ const SOULS = {hole: { name: 'Cygnus X-1', num: 'VII', layout: 'R', at: 5.05, li
 // Descend tous les astres du ciel en profondeur (en pixels). Plus grand = plus bas. 0 = position d'origine.
 const ATLAS_DOWN = 60;
 // Flou maximal des astres lointains (en px). Avant : 4. Plus petit = plus net et plus léger pour l'ordinateur.
-// Entrée / sortie par la fenêtre : true = VRAI flou progressif (la fenêtre se brouille en grossissant, le ciel passe du flou au net).
-// Si ça rame sur ton ordi, mets false : on revient aux « copies floues » en fondu (plus léger, un peu moins beau).
-const VRAI_FLOU = true;
+// Entrée / sortie par la fenêtre :
+//   vrai flou progressif (la fenêtre se brouille en grossissant, le ciel passe du flou au net) dans Chrome, Firefox, Edge ;
+//   « copies floues » en fondu dans Safari, qui gère mal le flou animé (texte pixelisé, saccades).
+// Pour forcer un mode partout : remplacer la ligne par  const VRAI_FLOU = true;  (ou false).
+const IS_SAFARI = /^((?!chrome|chromium|crios|fxios|edg|android).)*safari/i.test(navigator.userAgent);
+const VRAI_FLOU = !IS_SAFARI && !new URLSearchParams(location.search).has('safari');
 const BLUR_MAX = 3; // 3 niveaux de flou seulement : net, BLUR_MAX/2, BLUR_MAX
 // Vitesse du voyage à la molette dans le ciel en profondeur. Plus grand = plus rapide. Mettre un nombre négatif pour inverser le sens.
 const WHEEL_SPEED = 0.0025;
@@ -74,9 +77,11 @@ class Component extends DCLogic {
     el.parentNode.insertBefore(g, el.nextSibling);
     // chaque animation de la copie est arrêtée exactement à l'image où en est l'original
     // (rapide : on lit TOUTES les animations d'un coup, puis on les règle ; avant, ça figeait l'écran ~0,3 s)
-    if (el.getAnimations) {
+    if (document.getAnimations) {
       const src = [...el.querySelectorAll('*')], pos = new Map([...g.querySelectorAll('*')].map((c, i) => [c, i]));
-      const group = (root) => { const m = new Map(); for (const a of root.getAnimations({ subtree: true })) { if (a.animationName === undefined || a.effect.pseudoElement || a.effect.target === root) continue; const k = a.effect.target; if (!m.has(k)) m.set(k, []); m.get(k).push(a); } return m; };
+      // document.getAnimations() marche aussi dans Safari (l'option « subtree » n'y est pas sûre)
+      const all = document.getAnimations();
+      const group = (root) => { const m = new Map(); for (const a of all) { if (a.animationName === undefined || !a.effect || a.effect.pseudoElement) continue; const k = a.effect.target; if (!k || k === root || !root.contains(k)) continue; if (!m.has(k)) m.set(k, []); m.get(k).push(a); } return m; };
       const sa = group(el), da = group(g), jobs = [];
       for (const [c, list] of da) { const ol = sa.get(src[pos.get(c)]) || []; list.forEach((a, j) => jobs.push([a, ol[j] ? ol[j].currentTime : null])); }
       for (const [a, tm] of jobs) { if (tm != null) a.currentTime = tm; a.pause(); }
