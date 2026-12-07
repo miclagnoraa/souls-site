@@ -132,7 +132,7 @@ a{color:#D9B86C;text-decoration:none}a:hover{color:#F1D79A}
 .layer{position:absolute;left:0;top:0;width:0;height:0;transform-origin:0 0;will-change:transform,opacity;backface-visibility:hidden}
 @keyframes camDrift{0%,100%{transform:translate(0,0)}25%{transform:translate(var(--dx),calc(var(--dy) * -.5))}50%{transform:translate(calc(var(--dx) * -.3),var(--dy))}75%{transform:translate(calc(var(--dx) * -1),calc(var(--dy) * .2))}}
 .dr{position:absolute;left:0;top:0;animation:camDrift 30s ease-in-out infinite}
-@keyframes depthIn{0%{opacity:0}100%{opacity:1}}
+@keyframes depthIn{0%{opacity:0}35%{opacity:.25}100%{opacity:1}}
 @keyframes comeToUs{0%{transform:translate(0,0) scale(.3);opacity:0}20%{opacity:.35}80%{opacity:.45}100%{transform:translate(var(--tx),var(--ty)) scale(2);opacity:0}}
 @keyframes sunSpark{0%{transform:translate(0,0) scale(1);opacity:0}10%{opacity:1}100%{transform:translate(var(--tx),var(--ty)) scale(.3);opacity:0}}
 @keyframes sunPulse{0%,100%{transform:scale(1);opacity:.85}50%{transform:scale(1.12);opacity:1}}
@@ -319,7 +319,10 @@ a{color:#D9B86C;text-decoration:none}a:hover{color:#F1D79A}
 @keyframes sdust{0%{opacity:0;transform:translate(0,0) scale(.5)}15%{opacity:1;transform:scale(1.2)}55%{opacity:.7}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.4)}}
 .weave{position:absolute;left:0;top:0;animation:weave 2.6s ease-in-out infinite}
 @keyframes weave{0%,100%{transform:translateY(-26px) rotate(-2deg)}50%{transform:translateY(26px) rotate(2deg)}}
-@keyframes skyFocus{0%{filter:blur(14px);transform:scale(1.08)}100%{filter:blur(0);transform:none}}
+@keyframes skyFocus{0%{filter:blur(8px);transform:scale(1.05)}100%{filter:blur(0);transform:none}}
+/* --- filaments de lune (astre -> légende) : fins et nets, même quand ils sont agrandis --- */
+.comet .strandW path{stroke-width:.9px;vector-effect:non-scaling-stroke}
+.comet .strandW path[opacity]{stroke-width:2.6px;opacity:.16;filter:none!important}
 .mwh{position:absolute;left:-300px;top:140px;width:600px;text-align:center;font-family:"IM Fell English",serif;font-style:italic;font-size:17px;color:#C9C3D9;opacity:0;transform:translateY(-4px);transition:opacity .8s ease,transform .8s ease;pointer-events:none}
 .mbtn:hover ~ .mwh{opacity:1;transform:none}
 .diving .mwh{opacity:0!important}
