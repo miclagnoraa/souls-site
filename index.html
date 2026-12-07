@@ -338,6 +338,11 @@ html,body{margin:0;height:100%;background:#03050f;overflow:hidden}
 .whiteSoft{inset:calc(-1*var(--by)) calc(-1*var(--bx))}
 .dv,.hush{box-shadow:0 0 0 4000px #04050C}
 .fadeDark{box-shadow:0 0 0 4000px #03040A}
+/* --- mode léger (téléphones et tablettes, écran tactile) : on enlève les effets les plus lourds --- */
+.lite [style*="blur("],.lite [style*="drop-shadow"]{filter:none!important}
+.lite [style*="backdrop-filter"]{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.lite .grain{display:none}
+.lite .layer{will-change:transform}
 </style>
 </head>
 <body>
@@ -592,6 +597,9 @@ html,body{margin:0;height:100%;background:#03050f;overflow:hidden}
   import { mount } from './js/dc-lite.js';
   import Component from './js/app.js';
   const stage = document.getElementById('stage');
+  // Écran tactile = mode léger (voir les règles .lite dans le CSS)
+  window.LITE = matchMedia('(pointer: coarse)').matches;
+  if (window.LITE) document.documentElement.classList.add('lite');
   // Fit the 1440 x 1000 scene to any window (same picture, just bigger or smaller)
   function fit() {
     const s = Math.min(innerWidth / 1440, innerHeight / 1000);
