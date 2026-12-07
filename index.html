@@ -350,6 +350,12 @@ html,body{margin:0;height:100%;background:#03050f;overflow:hidden}
 .fadeDark{box-shadow:0 0 0 calc(var(--bx) + var(--by) + 40px) #03040A}
 /* --- MODE ALLÉGÉ : téléphones et tablettes (classe .lite ajoutée automatiquement, voir le script en bas).
    Sur ordinateur, aucune de ces règles ne s'applique. --- */
+/* 0) le ciel est de nouveau coupé au bord de la scène (sinon l'iPhone doit garder en mémoire tout le ciel, même invisible) */
+.lite .page,.lite .skyOpen,.lite .fxOpen{overflow:hidden!important}
+/* 0bis) devant la fenêtre, le ciel en profondeur caché derrière n'est pas dessiné (il apparaît quand on entre) */
+.lite .atWindow{visibility:hidden}
+/* 0ter) aucun scintillement nulle part (chaque étoile qui scintille coûte de la mémoire sur iPhone) */
+.lite [style*="animation: tw "]{animation:none!important}
 /* a) aucun flou ni ombre floue (c'est ce qui consomme le plus de mémoire sur iPhone) */
 .lite *,.lite *::before,.lite *::after{filter:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;mix-blend-mode:normal!important}
 /* le panneau de légende perd son flou d'arrière-plan : on le rend un peu plus opaque à la place */
@@ -638,8 +644,9 @@ html,body{margin:0;height:100%;background:#03050f;overflow:hidden}
     const s = Math.min(innerWidth / 1440, innerHeight / 1000);
     window.STAGE_SCALE = s;
     // place libre de chaque côté (en pixels de scène) : les fonds s'étendent dedans
-    stage.style.setProperty('--bx', Math.ceil((innerWidth / s - 1440) / 2 + 2) + 'px');
-    stage.style.setProperty('--by', Math.ceil((innerHeight / s - 1000) / 2 + 2) + 'px');
+    // (en mode allégé : pas de débordement, pour économiser la mémoire du téléphone)
+    stage.style.setProperty('--bx', window.LITE ? '0px' : Math.ceil((innerWidth / s - 1440) / 2 + 2) + 'px');
+    stage.style.setProperty('--by', window.LITE ? '0px' : Math.ceil((innerHeight / s - 1000) / 2 + 2) + 'px');
     stage.style.transform = `scale(${s}) translate(-50%, -50%)`;
   }
   addEventListener('resize', fit); fit();

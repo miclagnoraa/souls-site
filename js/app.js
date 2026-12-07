@@ -99,7 +99,7 @@ class Component extends DCLogic {
       ...Object.fromEntries(ORDER.map((k) => ['pick_' + k, (e) => { if (this.moved > 6) return; const r = e.currentTarget.closest('.page').getBoundingClientRect(); const P = { vega: [-330, -150, 1.0], algol: [150, -250, 1.9], albireo: [-200, 170, 2.8], mira: [380, 270, 3.9] }[k]; this.diveTo(k, P); }])),
       dustStyle: `transform: translate(${((720 - this.state.cx) * 0.035).toFixed(1)}px, ${((500 - this.state.cy) * 0.035).toFixed(1)}px); transition: transform 1.2s ease-out`,
       skyFx: this.state.stage === 'arrive' ? 'animation: skyFocus 4.2s cubic-bezier(.25,.1,.2,1) both; will-change: filter, transform' : '',
-      skyCls: this.state.sel && !this.state.closing ? 'sky diving lit-' + this.state.sel : 'sky',
+      skyCls: (this.state.sel && !this.state.closing ? 'sky diving lit-' + this.state.sel : 'sky') + (this.state.stage === 'window' ? ' atWindow' : ''),
       diveOn: !!this.state.sel,
       bx: this.state.dx, by: this.state.dy,
       motes0: Array.from({ length: 1 }, (_, i) => {
