@@ -63,6 +63,52 @@ const W_STARS = Array.from({ length: 90 }, (_, i) => {
   return { x: x.toFixed(1), y: y.toFixed(1), r: r.toFixed(2), o: o.toFixed(2), cls: hash(i + 44) > 0.7 ? 'tw' : '' };
 }).filter((s) => !(Math.abs(s.x - 720) < 140 && Math.abs(s.y - 300) < 140));
 
+// Filaments de lune (transition vers un astre) : l'ondulation le long de chaque fil.
+// Avant, elle était faite en CSS (propriété « d »), que Safari ne sait pas animer → fils raides dans Safari.
+// Ici, on calcule les formes et on les anime en SVG (<animate>), compris par tous les navigateurs.
+// Réglages par fil : longueur d'onde (px), amplitude (px), durée d'une vague (s), décalage, contre-vague.
+const ONDES = [
+  { lambda: 300, amp: 24, duree: 2.6, phase: 0.0, contre: 8 },
+  { lambda: 240, amp: 21, duree: 2.2, phase: 2.1, contre: 9 },
+  { lambda: 350, amp: 27, duree: 3.0, phase: 4.2, contre: 7 },
+];
+function formeFil(o, t) {
+  // t de 0 à 1 = une vague complète ; la tête du fil (à droite, x = 730) reste accrochée à l'astre
+  let d = '';
+  const pts = [];
+  for (let x = 0; x <= 730; x += 15) {
+    const env = Math.pow((730 - x) / 730, 0.75);
+    const a = 2 * Math.PI * (x / o.lambda - t) + o.phase;
+    const b = 2 * Math.PI * (x / (o.lambda * 0.55) + t) + o.phase * 1.7;
+    pts.push([x, 40 + env * (o.amp * Math.sin(a) + o.contre * Math.sin(b))]);
+  }
+  d = `M${pts[0][0]} ${pts[0][1].toFixed(1)}`;
+  for (let i = 1; i < pts.length - 1; i++) {
+    const [x, y] = pts[i], [x2, y2] = pts[i + 1];
+    d += ` Q${x} ${y.toFixed(1)} ${(x + x2) / 2} ${((y + y2) / 2).toFixed(1)}`;
+  }
+  const [xl, yl] = pts[pts.length - 1];
+  return d + ` L${xl} ${yl.toFixed(1)}`;
+}
+const FORMES = ONDES.map((o) => { const f = []; for (let k = 0; k < 12; k++) f.push(formeFil(o, k / 12)); f.push(f[0]); return f.join(';'); });
+function ondulerFilaments(root) {
+  if (window.LITE) return; // téléphone : on garde l'ancienne version légère
+  root.querySelectorAll('.comet').forEach((c, i) => {
+    if (c.dataset.ondule) return; c.dataset.ondule = '1';
+    const o = ONDES[i % ONDES.length];
+    c.querySelectorAll('.strandW path').forEach((p) => {
+      p.style.animation = 'none';
+      const an = document.createElementNS('http://www.w3.org/2000/svg', 'animate');
+      an.setAttribute('attributeName', 'd'); an.setAttribute('values', FORMES[i % ONDES.length]);
+      an.setAttribute('dur', o.duree + 's'); an.setAttribute('repeatCount', 'indefinite'); an.setAttribute('begin', '0s');
+      p.setAttribute('d', FORMES[i % ONDES.length].split(';')[0]);
+      p.appendChild(an);
+      try { an.beginElement(); } catch (e) { /* rien */ }
+      setTimeout(() => { try { an.endElement(); } catch (e) { /* rien */ } }, 8500); // les fils ont disparu : on arrête de calculer
+    });
+  });
+}
+
 class Component extends DCLogic {
   constructor(props) { super(props); this.state = { camX: 0, camY: 0, camZ: -2.2, intro: false, ox: 0, oy: 0, z: 1, sel: null, closing: false, dx: 720, dy: 500, n: 0, sealed: false, playing: false, trk: 0, stage: 'window', pg: 0, dir: 1 }; this.lastMove = 0; this.moved = 0; this.audioRef = (el) => { this.audio = el; };
     // --- Souris : gérée sans setState (voir paintMouse). Position en coordonnées de scène, -100 = pas de souris.
@@ -102,7 +148,7 @@ class Component extends DCLogic {
     for (const el of page.querySelectorAll('[style*="var(--mx"],[style*="var(--dux"]')) { const s = el.style; s.setProperty('--mx', v[0]); s.setProperty('--my', v[1]); s.setProperty('--dux', v[2]); s.setProperty('--duy', v[3]); }
   }
   // après chaque redessin, on remet la parallaxe sur les éléments dont le style vient d'être réécrit
-  setState(patch, cb) { super.setState(patch, () => { this.applyParallax(); if (cb) cb(); }); }
+  setState(patch, cb) { super.setState(patch, () => { this.applyParallax(); if (this.state.sel) ondulerFilaments(document); if (cb) cb(); }); }
   // Demande un dessin de la souris à la prochaine image (une seule fois par image, même si la souris bouge 10 fois)
   askPaint() { if (!this.raf) this.raf = requestAnimationFrame((t) => this.paintMouse(t)); }
   // Met à jour le curseur, la traînée et les variables CSS de parallaxe, sans redessiner la page
@@ -127,7 +173,7 @@ class Component extends DCLogic {
   componentWillUnmount() { cancelAnimationFrame(this.raf); clearTimeout(this.t1); clearTimeout(this.tl); clearTimeout(this.tf); clearTimeout(this.tp); clearTimeout(this.tc); clearTimeout(this.tc2); clearTimeout(this.t3); window.removeEventListener('keydown', this.onKey); clearTimeout(this.t2); clearTimeout(this.st); if (this.audio) this.audio.pause(); }
   clampO(ox, oy, z) { const w = 3770 * z, h = 2320 * z; return { ox: w <= 1440 ? (1440 - w) / 2 : Math.min(0, Math.max(1440 - w, ox)), oy: h <= 1000 ? (1000 - h) / 2 : Math.min(0, Math.max(1000 - h, oy)) }; }
   zoomAt(mx, my, z2) { const z = Math.min(2.2, Math.max(0.5, z2)); const wx = (mx - this.state.ox) / this.state.z, wy = (my - this.state.oy) / this.state.z; this.setState({ z, ...this.clampO(mx - wx * z, my - wy * z, z) }); }
-  diveTo(k, P, stop, dur = 2.6) { if (stop === undefined) stop = Math.max(0.42, P[2] * 0.2); this.flightDur = dur; if (!this.chain) this.saved = { camX: this.state.camX, camY: this.state.camY, camZ: this.state.camZ }; this.chain = false; clearTimeout(this.tc2); clearTimeout(this.tf); const lag = Math.max(0, dur - 2.6) * 1000; this.setState({ intro: false, flight: true, camX: P[0], camY: P[1], camZ: P[2] - stop }); clearTimeout(this.tl); this.tl = setTimeout(() => this.setState({ sel: k, dx: 720, dy: 500, n: this.state.n + 1, pg: 0, dir: 1 }), lag); this.tp = setTimeout(() => this.setState({ follow: true, camX: P[0] + 760, camY: P[1] + 300 }), dur * 1000 + 100); this.tf = setTimeout(() => this.setState({ flight: false, creep: false, follow: false }), 6200); }
+  diveTo(k, P, stop, dur = 2.6) { if (stop === undefined) stop = Math.max(0.42, P[2] * 0.2); this.flightDur = dur; if (!this.chain) this.saved = { camX: this.state.camX, camY: this.state.camY, camZ: this.state.camZ }; this.chain = false; clearTimeout(this.tc2); clearTimeout(this.tf); const lag = Math.max(0, dur - 2.6) * 1000; this.setState({ intro: false, flight: true, camX: P[0], camY: P[1], camZ: P[2] - stop }); clearTimeout(this.tl); clearTimeout(this.ta); /* la légende est préparée tout de suite (sinon, pour un vol plus long, en plein vol → arrêt visible) ; ses animations attendent « lag » en pause */ this.setState({ sel: k, dx: 720, dy: 500, n: this.state.n + 1, pg: 0, dir: 1, attente: lag > 0 }); if (lag > 0) this.ta = setTimeout(() => this.setState({ attente: false }), lag); this.tp = setTimeout(() => this.setState({ follow: true, camX: P[0] + 760, camY: P[1] + 300 }), dur * 1000 + 100); this.tf = setTimeout(() => this.setState({ flight: false, creep: false, follow: false }), 6200); }
   // ---- legends read from legendes/<id>.md (see legends.js)
   soul(k) { const L = this.legends && this.legends[k]; const image = (L && L.image) || ''; const S = SOULS[k], name = (L && L.name) || S.name; return { ...S, name, ...(L && L.line ? { line: L.line } : {}), headFirst: S.plainHead ? '' : S.cons, starHead: !!S.plainHead, headLater: name, image, credit: (L && L.credit) || '', noCredit: !(L && L.credit), relicCls: image ? 'withMedal' : '', hangCls: image ? 'hang' : '' }; }
   pagesOf(k) { return paginate((this.legends && this.legends[k]) || placeholderLegend()); }
@@ -172,7 +218,7 @@ class Component extends DCLogic {
       ...Object.fromEntries(ORDER.map((k) => ['pick_' + k, (e) => { if (this.moved > 6) return; const r = e.currentTarget.closest('.page').getBoundingClientRect(); const P = { vega: [-330, -150, 1.0], algol: [150, -250, 1.9], albireo: [-200, 170, 2.8], mira: [380, 270, 3.9] }[k]; this.diveTo(k, P); }])),
       dustStyle: 'transform: translate(var(--dux, 28.7px), var(--duy, 21px)); transition: transform 1.2s ease-out',
       skyFx: SAFARI_ALLEGE ? '' : VRAI_FLOU && !window.LITE ? (this.state.stage === 'arrive' ? 'animation: skyFocusBlur 4.2s cubic-bezier(.25,.1,.2,1) both; will-change: filter, transform' : '') : this.state.stage === 'arrive' ?'animation: skyFocus 4.2s cubic-bezier(.25,.1,.2,1) both; will-change: opacity, transform' : this.state.stage === 'leave' && !window.LITE ? 'animation: skyFade 1s ease both' : '',
-      skyCls: (this.state.sel && !this.state.closing ? 'sky diving lit-' + this.state.sel : 'sky') + (this.state.stage === 'window' ? ' atWindow' : '') + (this.state.stage === 'window' && !this.state.ret ? ' asleep' : '') + (SAFARI_ALLEGE && (this.state.stage === 'leave' || this.state.stage === 'back') ? ' leaving' : ''),
+      skyCls: (this.state.sel && !this.state.closing ? 'sky diving lit-' + this.state.sel : 'sky') + (this.state.attente ? ' attente' : '') + (this.state.stage === 'window' ? ' atWindow' : '') + (this.state.stage === 'window' && !this.state.ret ? ' asleep' : '') + (SAFARI_ALLEGE && (this.state.stage === 'leave' || this.state.stage === 'back') ? ' leaving' : ''),
       diveOn: !!this.state.sel,
       bx: this.state.dx, by: this.state.dy,
       motes0: Array.from({ length: 1 }, (_, i) => {
@@ -195,9 +241,9 @@ class Component extends DCLogic {
       diveStyle: `--x:${this.state.dx}px;--y:${this.state.dy}px;animation-delay:${(this.state.sel && SOULS[this.state.sel].at) || 3.5}s;`,
       p: this.soul(this.state.sel || 'albireo'),
       is: { hole: this.state.sel === 'hole', sun: this.state.sel === 'sun', moon: this.state.sel === 'moon', albireo: this.state.sel === 'albireo', algol: this.state.sel === 'algol', mira: this.state.sel === 'mira', vega: this.state.sel === 'vega' },
-      closeDive: () => { if (this.state.closing) return; clearTimeout(this.tp); this.setState({ follow: false, creep: false, push: false, flight: false, closing: true, intro: true, ...(this.saved || { camX: 0, camY: 0, camZ: 0 }) }); clearTimeout(this.tc); this.tc = setTimeout(() => { this.setState({ sel: null, closing: false }); this.tc2 = setTimeout(() => this.setState({ intro: false }), 3000); }, 1900); },
+      closeDive: () => { if (this.state.closing) return; clearTimeout(this.tp); clearTimeout(this.ta); this.setState({ attente: false, follow: false, creep: false, push: false, flight: false, closing: true, intro: true, ...(this.saved || { camX: 0, camY: 0, camZ: 0 }) }); clearTimeout(this.tc); this.tc = setTimeout(() => { this.setState({ sel: null, closing: false }); this.tc2 = setTimeout(() => this.setState({ intro: false }), 3000); }, 1900); },
       hushStyle: this.state.closing ? 'animation: hushOut 1.9s ease both' : '',
-      closeWrap: this.state.closing ? 'position: absolute; inset: 0; z-index: 30; opacity: 0; transform: scale(1.03); will-change: opacity, transform; transition: opacity 1.7s ease, transform 1.7s ease' : 'position: absolute; inset: 0; z-index: 30; opacity: 1',
+      attenteCls: this.state.attente ? 'attente' : '', closeWrap: this.state.closing ? 'position: absolute; inset: 0; z-index: 30; opacity: 0; transform: scale(1.03); will-change: opacity, transform; transition: opacity 1.7s ease, transform 1.7s ease' : 'position: absolute; inset: 0; z-index: 30; opacity: 1',
       dvClose: this.state.closing ? 'animation: softOut 1.6s cubic-bezier(.4,0,.6,1) both' : '',
       nextSoul: () => { if (this.state.closing) return; const i = ORDER.indexOf(this.state.sel), k = ORDER[(i + 1) % ORDER.length]; clearTimeout(this.tp); this.setState({ closing: true, follow: false }); clearTimeout(this.tc); this.tc = setTimeout(() => { this.setState({ sel: null, closing: false }); this.chain = true; const p = PMAP[k]; this.diveTo(k, p[0], p[1], p[2]); }, 1500); },
       down: (e) => { if (this.state.sel || this.state.stage === 'window' || this.state.stage === 'fly' || this.state.stage === 'leave' || this.state.stage === 'back') return; this.drag = { x: e.clientX, y: e.clientY, cx: this.state.camX, cy: this.state.camY }; this.moved = 0; },
