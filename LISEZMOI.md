@@ -47,8 +47,8 @@ credit: Illustration by …
 - `image:` affiche le médaillon doré (le pendentif qui se balance) avec cette illustration, à la place de la relique, qui devient plus petite et passe dessous.
   Range l'image dans le dossier `assets/illustrations/` et écris son nom exact (avec `.jpg` ou `.png`).
   Sans cette ligne, pas de médaillon : la relique reste comme avant.
-- `credit:` affiche ce texte en petit, tout en bas de la dernière page, sous « Here ends the legend… ».
-  Sans cette ligne, pas de crédit.
+- `credit:` affiche ce texte tout en bas de la dernière page, à la place de « Here ends the legend… » (même police, même taille).
+  Sans cette ligne, c'est « Here ends the legend… » qui reste.
 
 Chaque ligne doit être seule sur sa ligne et commencer par `image:` ou `credit:`. Elles n'apparaissent jamais dans le texte de la légende.
 Le portrait est découpé en ovale. Le cadrage est réglé sur le visage de l'illustration de la Lune : si, sur une autre image, le visage est coupé, demande à Claude de régler le cadrage.
