@@ -36,6 +36,23 @@ Dans un fichier :
 Les pages se coupent toutes seules selon la longueur du texte. La première lettre devient une lettrine.
 Enregistre (Cmd + S) et regarde le résultat dans le navigateur.
 
+### Ajouter une illustration (le médaillon)
+Tout en haut du fichier, sous `# Nom`, tu peux ajouter deux lignes :
+
+```
+image: assets/illustrations/moon.jpg
+credit: Illustration by …
+```
+
+- `image:` affiche le médaillon doré (le pendentif qui se balance) avec cette illustration, à la place de la relique, qui devient plus petite et passe dessous.
+  Range l'image dans le dossier `assets/illustrations/` et écris son nom exact (avec `.jpg` ou `.png`).
+  Sans cette ligne, pas de médaillon : la relique reste comme avant.
+- `credit:` affiche ce texte en petit, tout en bas de la dernière page, sous « Here ends the legend… ».
+  Sans cette ligne, pas de crédit.
+
+Chaque ligne doit être seule sur sa ligne et commencer par `image:` ou `credit:`. Elles n'apparaissent jamais dans le texte de la légende.
+Le portrait est découpé en ovale. Le cadrage est réglé sur le visage de l'illustration de la Lune : si, sur une autre image, le visage est coupé, demande à Claude de régler le cadrage.
+
 ## 3. Sauvegarder sur GitHub (GitHub Desktop)
 1. Ouvre **GitHub Desktop** → *File → Add Local Repository…* → choisis le dossier `souls-site`.
    Il dit que ce n'est pas encore un dépôt : clique **create a repository**, puis *Create Repository*.

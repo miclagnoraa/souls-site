@@ -7,14 +7,18 @@
 //   _A line between underscores_    is shown as a dialogue / memory (italic, gold bar)
 //   <!-- a comment -->              is ignored (notes for yourself)
 //   ---                             forces a new page
+//   image: assets/illustrations/x.jpg   (optional, on its own line) shows the medallion with this illustration
+//   credit: Illustration by …            (optional, on its own line) small credit at the bottom of the last page
 
 // How much text fits on a page (in characters). Page 1 has the title, so it holds less.
 export const FIRST_PAGE = 520;
 export const OTHER_PAGES = 900;
 
 export function parseLegend(md) {
-  const out = { name: '', line: '', paras: [] };
+  const out = { name: '', line: '', image: '', credit: '', paras: [] };
   md = md.replace(/<!--[\s\S]*?-->/g, '').replace(/\r/g, '');
+  // the lines "image: …" and "credit: …" are settings, not legend text
+  md = md.replace(/^[ \t]*(image|credit)[ \t]*:[ \t]*(.*)$/gim, (m, key, val) => { if (!out[key.toLowerCase()]) out[key.toLowerCase()] = val.trim(); return ''; });
   for (const block of md.split(/\n\s*\n/)) {
     const t = block.trim();
     if (!t) continue;

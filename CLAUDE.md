@@ -24,7 +24,9 @@ La scène fait 1440 × 1000 px et est mise à l'échelle de la fenêtre (`window
 - Fenêtre d'entrée avec voiles légers ; sortie de fenêtre floue directement dans le ciel en profondeur, le flou s'enlève.
 - Ciel en profondeur : calques `.layer` (parallaxe, flou selon la profondeur), conteneur du ciel en `z-index:0; isolation:isolate` (sinon des astres passent devant la fenêtre et les légendes).
 - Transition vers un astre : filaments de lune qui ondulent, caméra qui suit, fondu blanc AVANT de voir le fond de la légende, arrivée par la gauche.
-- Lune opaque ; au survol de MOON : « The promise that was broken ».
+- Lune opaque ; au survol de MOON et en sous-titre de sa légende : « The stories she carved in darkness ».
+- Pages de légende : plus de chiffres romains. En-tête page 1 = constellation (Moon : une étoile), pages suivantes = nom seul.
+- Médaillon (ligne `image:` dans le .md) : pendentif doré qui se balance, relique réduite accrochée dessous par une chaîne ; ligne `credit:` en bas de la dernière page.
 - Pages de légende avec voiles sur les côtés, lettrine, boutons ‹ › et flèches du clavier.
 - Musique « Vastness » en premier.
 
