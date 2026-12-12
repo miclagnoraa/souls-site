@@ -11,8 +11,8 @@
 //   credit: Illustration by …            (optional, on its own line) small credit at the bottom of the last page
 
 // How much text fits on a page (in characters). Page 1 has the title, so it holds less.
-export const FIRST_PAGE = 520;
-export const OTHER_PAGES = 900;
+export const FIRST_PAGE = 1000;
+export const OTHER_PAGES = 1200;
 
 export function parseLegend(md) {
   const out = { name: '', line: '', image: '', credit: '', paras: [] };
