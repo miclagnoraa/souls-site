@@ -1,5 +1,5 @@
-import { DCLogic } from './dc-lite.js?v=2026-12-19g';
-import { loadLegends, paginate, placeholderLegend } from './legends.js?v=2026-12-19g';
+import { DCLogic } from './dc-lite.js?v=2026-12-19h';
+import { loadLegends, paginate, placeholderLegend } from './legends.js?v=2026-12-19h';
 
 
 const TRACKS = [
@@ -91,7 +91,19 @@ function formeFil(o, t) {
   return d + ` L${xl} ${yl.toFixed(1)}`;
 }
 const FORMES = ONDES.map((o) => { const f = []; for (let k = 0; k < 12; k++) f.push(formeFil(o, k / 12)); f.push(f[0]); return f.join(';'); });
+// Étoiles filantes (au lieu des filaments) : trois traînées droites et parallèles, qui ne se croisent pas,
+// chacune avec une tête claire, comme celles de l'accueil. Pour revenir aux filaments qui ondulent : MOTIF = 'fil'
+// (et enlever le bloc « étoiles filantes » dans index.html).
+const MOTIF = 'filantes';
 function ondulerFilaments(root) {
+  if (MOTIF === 'filantes') {
+    root.querySelectorAll('.comet').forEach((c) => {
+      if (c.dataset.ondule) return; c.dataset.ondule = '1';
+      c.querySelectorAll('.strandW path').forEach((p) => { p.style.animation = 'none'; p.setAttribute('d', 'M0 40 Q365 43 730 40'); });
+      const h = document.createElement('span'); h.className = 'fHead'; c.querySelector('.weave').appendChild(h);
+    });
+    return;
+  }
   if (window.LITE) return; // téléphone : on garde l'ancienne version légère
   root.querySelectorAll('.comet').forEach((c, i) => {
     if (c.dataset.ondule) return; c.dataset.ondule = '1';

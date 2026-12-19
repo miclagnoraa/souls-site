@@ -390,6 +390,20 @@ a{color:#D9B86C;text-decoration:none}a:hover{color:#F1D79A}
 @keyframes danseA{0%,100%{transform:translateY(-38px) rotate(-3deg)}50%{transform:translateY(38px) rotate(3deg)}}
 @keyframes danseB{0%,100%{transform:translateY(34px) rotate(2.5deg)}50%{transform:translateY(-34px) rotate(-2.5deg)}}
 @keyframes danseC{0%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-36px) rotate(-3.5deg)}75%{transform:translateY(36px) rotate(3.5deg)}}
+/* --- étoiles filantes (js/app.js, MOTIF = 'filantes') : 3 traînées fines et parallèles, bien écartées, qui ne se croisent jamais.
+   Même style que celles de l'accueil : tête claire, traînée dorée qui s'efface. Profondeur : devant (grande, nette), milieu, loin derrière (petite, pâle). --- */
+.comet .weave{animation:none!important}
+.comet[style*="margin-top: -12px"]{margin-top:-70px!important}
+.comet[style*="margin-top: 10px"]{margin-top:22px!important;margin-left:-102px!important} /* la plus lointaine : reculée de 110 px le long de sa trajectoire (vers la Lune), sa tête n'est plus alignée avec les autres */
+.comet .strandW path{stroke-width:.9px}
+.comet .strandW path[opacity]{stroke-width:4px;opacity:.08}
+.comet stop:nth-child(1){stop-color:#F1D79A;stop-opacity:0}
+.comet stop:nth-child(2){stop-color:#F1D79A;stop-opacity:.45}
+.comet stop:nth-child(3){stop-color:#FFF8E6;stop-opacity:1}
+.comet[style*="margin-top: -12px"] .weave{opacity:.7}
+.comet[style*="margin-top: 10px"] .weave{opacity:.38}
+.comet[style*="margin-top: 10px"] .strandW path{stroke-width:.6px}
+.fHead{position:absolute;left:-2px;top:-2px;width:4px;height:4px;border-radius:50%;background:#FFF8E6;box-shadow:0 0 6px 2px rgba(255,240,205,.75),0 0 16px 4px rgba(241,215,154,.25)}
 .mwh{position:absolute;left:-300px;top:140px;width:600px;text-align:center;font-family:"IM Fell English",serif;font-style:italic;font-size:17px;color:#C9C3D9;opacity:0;transform:translateY(-4px);transition:opacity .8s ease,transform .8s ease;pointer-events:none}
 .mbtn:hover ~ .mwh{opacity:1;transform:none}
 .diving .mwh{opacity:0!important}
@@ -734,8 +748,8 @@ html.safari .sky.leaving::after{content:"";position:absolute;z-index:3000;pointe
 
 <script type="module">
   // version des fichiers : à changer à chaque mise en ligne (ici ET dans js/app.js), sinon le navigateur peut mélanger ancienne et nouvelle version
-  import { mount } from './js/dc-lite.js?v=2026-12-19g';
-  import Component from './js/app.js?v=2026-12-19g';
+  import { mount } from './js/dc-lite.js?v=2026-12-19h';
+  import Component from './js/app.js?v=2026-12-19h';
   const stage = document.getElementById('stage');
   // Écran tactile = mode léger (voir les règles .lite dans le CSS)
   // Pour tester le mode allégé sur ordinateur : ajouter ?lite à la fin de l'adresse.

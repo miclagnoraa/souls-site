@@ -23,7 +23,7 @@ La scène fait 1440 × 1000 px et est mise à l'échelle de la fenêtre (`window
 - Titre « Souls / found their way home in / DarknesS » en Glimmer of Light ; ligne du milieu en minuscules.
 - Fenêtre d'entrée avec voiles légers ; sortie de fenêtre floue directement dans le ciel en profondeur, le flou s'enlève.
 - Ciel en profondeur : calques `.layer` (parallaxe, flou selon la profondeur), conteneur du ciel en `z-index:0; isolation:isolate` (sinon des astres passent devant la fenêtre et les légendes).
-- Transition vers un astre : filaments de lune qui ondulent, caméra qui suit, fondu blanc AVANT de voir le fond de la légende, arrivée par la gauche.
+- Transition vers un astre : trois étoiles filantes fines (style de celles de l'accueil), parallèles et rapprochées, qui ne se croisent pas ; profondeur : la plus lointaine petite, pâle et reculée vers la Lune (`MOTIF = 'filantes'` dans js/app.js, `'fil'` = anciens filaments qui ondulent). Caméra qui suit, fondu blanc AVANT de voir le fond de la légende, arrivée par la gauche.
 - Lune opaque ; au survol de MOON et en sous-titre de sa légende : « The stories she carved in darkness ».
 - Pages de légende : plus de chiffres romains. En-tête page 1 = constellation (Moon : une étoile), pages suivantes = nom seul.
 - Médaillon (ligne `image:` dans le .md) : pendentif doré qui se balance, relique réduite accrochée dessous par une chaîne ; ligne `credit:` = affichée à la place de « Here ends the legend… » (même style italique), sinon cette phrase reste.
@@ -33,7 +33,7 @@ La scène fait 1440 × 1000 px et est mise à l'échelle de la fenêtre (`window
 - Musique « Vastness » en premier.
 
 ## Refusé (ne pas reproposer)
-Filaments sortant de derrière l'astre, zoom sur les filaments, battements de cœur, naissance d'étoile, brume, scintillement du nom, étoiles de vitesse, statue derrière le texte, rideaux en velours (elle veut des voiles), trou noir façon Saturne, étoile filante qui file et disparaît.
+Filaments sortant de derrière l'astre, zoom sur les filaments, battements de cœur, naissance d'étoile, brume, scintillement du nom, étoiles de vitesse, statue derrière le texte, rideaux en velours (elle veut des voiles), trou noir façon Saturne, étoile filante qui file et disparaît (seule, en décor), dentelle à la place des filaments, filaments qui s'entremêlent.
 
 ## À faire ensuite (avec elle)
 1. Version mobile (écran vertical, tactile : drag au doigt, pas de survol).
