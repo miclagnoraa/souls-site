@@ -1,5 +1,5 @@
-import { DCLogic } from './dc-lite.js?v=2026-12-19';
-import { loadLegends, paginate, placeholderLegend } from './legends.js?v=2026-12-19';
+import { DCLogic } from './dc-lite.js?v=2026-12-19f';
+import { loadLegends, paginate, placeholderLegend } from './legends.js?v=2026-12-19f';
 
 
 const TRACKS = [
@@ -127,6 +127,17 @@ class Component extends DCLogic {
   }
   // Copie FIGÉE et FLOUE d'un élément (la fenêtre ou le ciel), placée juste au-dessus de lui.
   // Le flou est calculé une seule fois ; ensuite on n'anime que transform et opacity (fluide, même dans Safari).
+  // clic sur la Lune de l'accueil : trois ricochets dorés et une couronne de petites étoiles, accrochés à la Lune (ils suivent son flottement et le zoom de la fenêtre)
+  moonBurst() {
+    const moon = this.winEl && this.winEl.querySelector('.winMoon'); if (!moon) return;
+    const fx = document.createElement('div'); fx.className = 'moonFx'; fx.style.left = '110px'; fx.style.top = '110px';
+    let h = '';
+    for (let i = 0; i < 3; i++) h += `<span class="mr" style="--d: ${(i * 0.32).toFixed(2)}s"></span>`;
+    const star = '<svg width="12" height="12" viewBox="0 0 18 18"><path d="M9 0 L10.4 7.6 L18 9 L10.4 10.4 L9 18 L7.6 10.4 L0 9 L7.6 7.6 Z" fill="#FFF1CF"></path></svg>';
+    for (let i = 0; i < 12; i++) { const a = i * 30 + (i % 2 ? 9 : -6), r = 46 + ((i * 37) % 5) * 12, sc = (0.55 + ((i * 53) % 4) * 0.15).toFixed(2); h += `<i style="--a: ${a}deg; --r: ${r}px; --s: ${sc}; --d: ${(0.05 + (i % 4) * 0.05).toFixed(2)}s">${star}</i>`; }
+    fx.innerHTML = h; moon.appendChild(fx);
+    setTimeout(() => fx.remove(), 3400);
+  }
   ghostOf(el, blurPx) {
     if (VRAI_FLOU || window.LITE || !el || !el.parentNode) return null;
     const g = el.cloneNode(true);
@@ -209,11 +220,11 @@ class Component extends DCLogic {
       winBg: this.state.stage === 'fly' || this.state.stage === 'arrive' ? 'opacity: 0; transition: opacity 2s cubic-bezier(.4,0,.2,1) .4s' : '',
       showWindow: this.state.stage === 'window' || this.state.stage === 'fly' || this.state.stage === 'arrive' || this.state.stage === 'back',
       windowStyle: VRAI_FLOU && !window.LITE ? (this.state.stage === 'fly' || this.state.stage === 'arrive' ? 'transform: scale(3.4); opacity: 0; filter: blur(6px); pointer-events: none; will-change: transform, opacity, filter; transition: transform 3.6s cubic-bezier(.45,0,.15,1), filter 2.2s ease .4s, opacity 2.2s cubic-bezier(.4,0,.2,1) .9s' : this.state.stage === 'back' ? 'transform: scale(1.9); opacity: 0; filter: blur(14px)' : this.state.ret ? 'will-change: transform, opacity, filter; transition: transform 3.2s cubic-bezier(.3,0,.2,1), filter 2.6s ease .4s, opacity 1.8s ease' : '') : this.state.stage === 'fly' || this.state.stage === 'arrive' ? `transform: scale(3.4); opacity: 0; pointer-events: none; will-change: transform, opacity; transition: transform 3.6s cubic-bezier(.45,0,.15,1), opacity ${window.LITE ? '2.2s cubic-bezier(.4,0,.2,1) .9s' : '1.2s ease .4s'}` : this.state.stage === 'back' ? 'transform: scale(1.9); opacity: 0' : this.state.ret ? `will-change: transform, opacity; transition: transform 3.2s cubic-bezier(.3,0,.2,1), opacity ${window.LITE ? '1.8s ease' : '1.8s ease .6s'}` : '',
-      moonStyle: this.state.stage === 'fly' ? 'transform: scale(1.3); filter: brightness(1.3); transition: transform 3.2s cubic-bezier(.45,0,.25,1), filter 2s ease' : 'animation: moonFloat 11s ease-in-out infinite',
+      moonStyle: 'animation: moonFloat 11s ease-in-out infinite', // la Lune ne grossit plus seule au clic : la fenêtre entière zoome déjà (avant : elle grossissait puis reprenait sa taille d'un coup)
       titleFade: this.state.stage === 'fly' ? 'opacity: 0; transition: opacity 0.6s ease' : '',
       titleStyle: TITLE_FONTS[this.props.titleFont] || TITLE_FONTS['Glimmer of Light'],
       glowing: false, wStars: W_STARS, moonLightR: Math.round(120 + 160 * ILLUM),
-      enter: () => { if (this.state.stage !== 'window') return; const gw = this.ghostOf(this.winEl, 6); if (gw) gw.style.opacity = '0'; this.setState({ stage: 'fly' }, () => { if (!gw) return; gw.style.transition = 'transform 3.6s cubic-bezier(.45,0,.15,1)'; gw.style.transform = 'scale(3.4)'; gw.style.animation = 'winGhostIn 3.1s linear both'; }); this.t1 = setTimeout(() => { this.setState({ stage: 'arrive', intro: true, camZ: 0 }, () => { const gs = this.ghostOf(this.skyEl, 8); if (gs) gs.style.animation = 'skyGhostIn 4.2s cubic-bezier(.25,.1,.2,1) both'; }); this.t3 = setTimeout(() => this.setState({ intro: false }), 5200); }, 120); this.t2 = setTimeout(() => this.setState({ stage: 'inside' }), 4500); },
+      enter: () => { if (this.state.stage !== 'window') return; const gw = this.ghostOf(this.winEl, 6); if (gw) gw.style.opacity = '0'; this.moonBurst(); this.setState({ stage: 'fly' }, () => { if (!gw) return; gw.style.transition = 'transform 3.6s cubic-bezier(.45,0,.15,1)'; gw.style.transform = 'scale(3.4)'; gw.style.animation = 'winGhostIn 3.1s linear both'; }); this.t1 = setTimeout(() => { this.setState({ stage: 'arrive', intro: true, camZ: 0 }, () => { const gs = this.ghostOf(this.skyEl, 8); if (gs) gs.style.animation = 'skyGhostIn 4.2s cubic-bezier(.25,.1,.2,1) both'; }); this.t3 = setTimeout(() => this.setState({ intro: false }), 5200); }, 120); this.t2 = setTimeout(() => this.setState({ stage: 'inside' }), 4500); },
       ...(() => { const t = (a, b) => `transform: translate(calc(var(--mx, 0) * ${a}px), calc(var(--my, 0) * ${b}px)); transition: transform 1.1s cubic-bezier(.2,.7,.2,1);`; return { pxL1: t(-30, -18), pxL2: t(-18, -11), pxL3: t(-8, -5), pxFg: t(40, 24), pxMoon: t(-16, -10), pxVeil: t(22, 12), pxTitle: t(8, 5), pxCurt: t(26, 14), pxRelic: t(14, 9), pxMs: t(6, 4), pxBg: t(-12, -8) }; })(),
       backToWindow: () => { clearTimeout(this.t1); clearTimeout(this.t2); clearTimeout(this.t3); this.setState({ stage: 'leave', sel: null, intro: true, camZ: -2.2, camX: 0, camY: 0 }); { const gs = this.ghostOf(this.skyEl, 12); if (gs) gs.style.animation = 'skyGhostOut 2s ease both'; } this.t1 = setTimeout(() => { this.setState({ stage: 'back', intro: false }); this.t2 = setTimeout(() => { const gw = this.ghostOf(this.winEl, 14); if (gw) gw.style.opacity = '0'; this.setState({ stage: 'window', ret: true }, () => { if (!gw) return; gw.style.transition = 'transform 3.2s cubic-bezier(.3,0,.2,1)'; gw.style.transform = 'none'; gw.style.animation = 'winGhostOut 3s linear both'; }); this.t3 = setTimeout(() => this.setState({ ret: false }), 3600); }, 60); }, 1900); },
       tripFx: this.state.stage === 'fly' || this.state.stage === 'arrive',

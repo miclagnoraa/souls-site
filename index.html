@@ -74,6 +74,13 @@ a{color:#D9B86C;text-decoration:none}a:hover{color:#F1D79A}
 .mist{animation:mistdrift 18s ease-in-out infinite}
 @keyframes call{0%,100%{transform:scale(1)}50%{transform:scale(1.03)}}
 .tw{animation:tw 3.6s ease-in-out infinite}
+/* clic sur la Lune de l'accueil : ricochets dorés + couronne d'étoiles (ajoutés après la copie floue, transform/opacity seulement) */
+.moonFx{position:absolute;width:0;height:0;pointer-events:none;z-index:3}
+.moonFx .mr{position:absolute;left:-130px;top:-130px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle closest-side,transparent 95%,rgba(241,215,154,.45) 95.7%,rgba(255,246,220,.9) 96.2%,rgba(241,215,154,.35) 96.7%,transparent 97.4%);opacity:0;will-change:transform,opacity;animation:moonRipple 2.4s cubic-bezier(.25,.46,.45,.94) var(--d) both}
+@keyframes moonRipple{0%{opacity:0;transform:scale(.86)}18%{opacity:.75}55%{opacity:.38}100%{opacity:0;transform:scale(2)}}
+.moonFx i{position:absolute;left:-6px;top:-6px;width:12px;height:12px;opacity:0;animation:moonSpark 1.3s cubic-bezier(.2,.7,.3,1) var(--d) both}
+.moonFx i svg{display:block}
+@keyframes moonSpark{0%{opacity:0;transform:rotate(var(--a)) translateX(104px) rotate(calc(-1 * var(--a))) scale(.4)}25%{opacity:1}100%{opacity:0;transform:rotate(var(--a)) translateX(calc(104px + var(--r))) rotate(calc(-1 * var(--a))) scale(var(--s))}}
 @keyframes moonFloat{0%,100%{transform:translate(0,0) rotate(0deg)}25%{transform:translate(5px,-10px) rotate(1.5deg)}50%{transform:translate(0,-16px) rotate(0deg)}75%{transform:translate(-5px,-8px) rotate(-1.5deg)}}
 @keyframes spin{to{transform:rotate(360deg)}}
 @keyframes ringOut{0%{transform:scale(1);opacity:.7}100%{transform:scale(2.1);opacity:0}}
@@ -571,7 +578,7 @@ html.safari .sky.leaving::after{content:"";position:absolute;z-index:3000;pointe
       <span style="position: absolute; left: 610px; top: 190px; width: 220px; height: 220px; border-radius: 50%; border: 1px solid rgba(230,236,255,.5); animation: ringOut 7s ease-out infinite"></span>
       <span style="position: absolute; left: 610px; top: 190px; width: 220px; height: 220px; border-radius: 50%; border: 1px solid rgba(217,184,108,.45); animation: ringOut 7s ease-out 3.5s infinite"></span>
     </div>
-    <div style="position: absolute; inset: 0; pointer-events: none; {{pxMoon}}"><div aria-hidden="true" style="position: absolute; left: 610px; top: 190px; width: 220px; height: 220px; {{moonStyle}}">
+    <div style="position: absolute; inset: 0; pointer-events: none; {{pxMoon}}"><div class="winMoon" aria-hidden="true" style="position: absolute; left: 610px; top: 190px; width: 220px; height: 220px; {{moonStyle}}">
       <svg width="272" height="272" viewBox="0 0 272 272" style="position: absolute; left: -26px; top: -26px; animation: spin 40s linear infinite; overflow: visible"><circle cx="136" cy="136" r="135" fill="none" stroke="rgba(209,174,102,0.55)" stroke-width="1" stroke-dasharray="1 5"></circle><path d="M136 -5 L138.5 -0.5 L143 1 L138.5 2.5 L136 7 L133.5 2.5 L129 1 L133.5 -0.5 Z" fill="#FFF1CF" style="filter: drop-shadow(0 0 4px #F1D79A)"></path></svg>
       <div style="position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 38% 34%, #FFFFFF 0%, #EEF0FA 40%, #CDD1EA 80%, #B5BAD8 100%); box-shadow: 0 0 70px 18px rgba(210,218,255,0.35)"></div>
       <div style="position: absolute; left: 28%; top: 40%; width: 46px; height: 34px; border-radius: 50%; background: rgba(160,166,205,0.28)"></div>
@@ -727,8 +734,8 @@ html.safari .sky.leaving::after{content:"";position:absolute;z-index:3000;pointe
 
 <script type="module">
   // version des fichiers : à changer à chaque mise en ligne (ici ET dans js/app.js), sinon le navigateur peut mélanger ancienne et nouvelle version
-  import { mount } from './js/dc-lite.js?v=2026-12-19';
-  import Component from './js/app.js?v=2026-12-19';
+  import { mount } from './js/dc-lite.js?v=2026-12-19f';
+  import Component from './js/app.js?v=2026-12-19f';
   const stage = document.getElementById('stage');
   // Écran tactile = mode léger (voir les règles .lite dans le CSS)
   // Pour tester le mode allégé sur ordinateur : ajouter ?lite à la fin de l'adresse.
