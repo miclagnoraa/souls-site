@@ -2,6 +2,7 @@
 
 image: assets/illustrations/moon.jpg
 credit: [Illustration by the artist's name]
+bookmark: on
 
 <!--
   Real sky: Always shows us the same face. Drifts away from Earth by about 3.8 cm every year.

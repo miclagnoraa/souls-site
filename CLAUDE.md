@@ -27,6 +27,8 @@ La scène fait 1440 × 1000 px et est mise à l'échelle de la fenêtre (`window
 - Lune opaque ; au survol de MOON et en sous-titre de sa légende : « The stories she carved in darkness ».
 - Pages de légende : plus de chiffres romains. En-tête page 1 = constellation (Moon : une étoile), pages suivantes = nom seul.
 - Médaillon (ligne `image:` dans le .md) : pendentif doré qui se balance, relique réduite accrochée dessous par une chaîne ; ligne `credit:` = affichée à la place de « Here ends the legend… » (même style italique), sinon cette phrase reste.
+- Marque-page (ligne `bookmark: <nom>` dans le .md) : page retenue en localStorage (clé `souls-bookmarks`, {pg, s}), carte RESUME / FROM THE START. Le dessin s'affiche seulement après RESUME et part dès qu'on tourne la page ; il se place dans le calque `.msMark` (hors de `.ms`, dont le clip-path couperait ce qui dépasse) via `<sc-if value="{{pb.mark.<nom>}}">`. Moon = `on` (pas de dessin).
+- Marque-pages essayés puis retirés (en essayer un autre) : lys pressé (bord droit), fil de lune (fil de lumière dans la marge + étoile + phrase cliquable soulignée). Coins de l'encadré : garder les coins d'origine (version « céleste » avec étoile et arc de points refusée).
 - Pages de légende avec voiles sur les côtés, lettrine, boutons ‹ › et flèches du clavier.
 - Musique « Vastness » en premier.
 

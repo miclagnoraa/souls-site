@@ -11,7 +11,7 @@ const TRACKS = [
 ];
 const PHASE = (() => { const p = ((Date.now() - Date.UTC(2000, 0, 6, 18, 14)) / 864e5 / 29.530588853) % 1; return p < 0 ? p + 1 : p; })();
 const MOON_SHADOW = (() => { const p = PHASE, rx = (150 * Math.abs(Math.cos(2 * Math.PI * p))).toFixed(1); if (p > 0.47 && p < 0.53) return ''; if (p < 0.5) return `M150 0 A150 150 0 0 0 150 300 A${rx} 150 0 0 ${p < 0.25 ? 0 : 1} 150 0 Z`; return `M150 0 A150 150 0 0 1 150 300 A${rx} 150 0 0 ${p < 0.75 ? 0 : 1} 150 0 Z`; })();
-const SOULS = {hole: { name: 'Cygnus X-1', num: 'VII', layout: 'R', at: 5.05, line: 'The light that was taken', cons: 'BLACK HOLE', halo: 'radial-gradient(closest-side, #00000088, #FFB07822 60%, transparent)' },sun: { name: 'Sun', num: 'VI', layout: 'L', at: 5.05, line: 'The light that never sleeps', cons: 'SOL', halo: 'radial-gradient(closest-side, #FFD98A66, #F5B54422 60%, transparent)' },moon: { name: 'Moon', num: 'V', layout: 'R', at: 5.05, line: 'The stories she carved in darkness', cons: 'LUNA', plainHead: true, halo: 'radial-gradient(closest-side, #E9ECFF66, #F4D58A22 60%, transparent)' },albireo: { name: 'Albireo', num: 'I', layout: 'L', at: 5.05, line: 'Two hearts, one gold, one blue', cons: 'CYGNUS', halo: 'radial-gradient(closest-side, #F4C66A55, #8FB4FF22 60%, transparent)' },algol: { name: 'Algol', num: 'II', layout: 'R', at: 5.05, line: 'The demon star that blinks', cons: 'PERSEUS', halo: 'radial-gradient(closest-side, #E9EEFF55, #E9EEFF22 60%, transparent)' },mira: { name: 'Mira', num: 'III', layout: 'L', at: 5.05, line: 'She who fades and returns', cons: 'CETUS', halo: 'radial-gradient(closest-side, #FF9A7A55, #FF9A7A22 60%, transparent)' },vega: { name: 'Vega', num: 'IV', layout: 'R', at: 5.05, line: 'The harp that opened a door', cons: 'LYRA', halo: 'radial-gradient(closest-side, #DDE6FF55, #DDE6FF22 60%, transparent)' }};
+const SOULS = {hole: { name: 'Cygnus X-1', num: 'VII', layout: 'R', at: 5.05, line: 'The light that was taken', cons: 'BLACK HOLE', halo: 'radial-gradient(closest-side, #00000088, #FFB07822 60%, transparent)' },sun: { name: 'Sun', num: 'VI', layout: 'L', at: 5.05, line: 'The light that never sleeps', cons: 'SOL', halo: 'radial-gradient(closest-side, #FFD98A66, #F5B54422 60%, transparent)' },moon: { name: 'Moon', num: 'V', layout: 'R', at: 5.05, line: 'The stories she carved in darkness', cons: 'LUNA', plainHead: true, pron: 'her', halo: 'radial-gradient(closest-side, #E9ECFF66, #F4D58A22 60%, transparent)' },albireo: { name: 'Albireo', num: 'I', layout: 'L', at: 5.05, line: 'Two hearts, one gold, one blue', cons: 'CYGNUS', halo: 'radial-gradient(closest-side, #F4C66A55, #8FB4FF22 60%, transparent)' },algol: { name: 'Algol', num: 'II', layout: 'R', at: 5.05, line: 'The demon star that blinks', cons: 'PERSEUS', halo: 'radial-gradient(closest-side, #E9EEFF55, #E9EEFF22 60%, transparent)' },mira: { name: 'Mira', num: 'III', layout: 'L', at: 5.05, line: 'She who fades and returns', cons: 'CETUS', halo: 'radial-gradient(closest-side, #FF9A7A55, #FF9A7A22 60%, transparent)' },vega: { name: 'Vega', num: 'IV', layout: 'R', at: 5.05, line: 'The harp that opened a door', cons: 'LYRA', halo: 'radial-gradient(closest-side, #DDE6FF55, #DDE6FF22 60%, transparent)' }};
 // Descend tous les astres du ciel en profondeur (en pixels). Plus grand = plus bas. 0 = position d'origine.
 const ATLAS_DOWN = 60;
 // Flou maximal des astres lointains (en px). Avant : 4. Plus petit = plus net et plus léger pour l'ordinateur.
@@ -109,8 +109,16 @@ function ondulerFilaments(root) {
   });
 }
 
+// ---- marque-page : la page où l'on s'est arrêtée, retenue par le navigateur (localStorage), pour les légendes qui ont une ligne « bookmark: »
+const MARKS_KEY = 'souls-bookmarks';
+function readMarks() { try { return JSON.parse(localStorage.getItem(MARKS_KEY)) || {}; } catch (e) { return {}; } }
+function writeMarks(m) { try { localStorage.setItem(MARKS_KEY, JSON.stringify(m)); } catch (e) { /* navigation privée : on oublie simplement */ } }
+const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
+const TENS = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
+const inWords = (n) => (n < 20 ? WORDS[n] : n < 100 ? TENS[Math.floor(n / 10)] + (n % 10 ? '-' + WORDS[n % 10] : '') : String(n));
+
 class Component extends DCLogic {
-  constructor(props) { super(props); this.state = { camX: 0, camY: 0, camZ: -2.2, intro: false, ox: 0, oy: 0, z: 1, sel: null, closing: false, dx: 720, dy: 500, n: 0, sealed: false, playing: false, trk: 0, stage: 'window', pg: 0, dir: 1 }; this.lastMove = 0; this.moved = 0; this.audioRef = (el) => { this.audio = el; };
+  constructor(props) { super(props); this.state = { camX: 0, camY: 0, camZ: -2.2, intro: false, ox: 0, oy: 0, z: 1, sel: null, closing: false, dx: 720, dy: 500, n: 0, sealed: false, playing: false, trk: 0, stage: 'window', pg: 0, dir: 1, ask: null, askOut: false }; this.marks = readMarks(); this.lastMove = 0; this.moved = 0; this.audioRef = (el) => { this.audio = el; };
     // --- Souris : gérée sans setState (voir paintMouse). Position en coordonnées de scène, -100 = pas de souris.
     this.mouse = { x: -100, y: -100, trail: [], dirty: false, lastDecay: 0 }; this.raf = 0;
     this.cursorRef = (el) => { this.cursorEl = el; };
@@ -169,18 +177,27 @@ class Component extends DCLogic {
     }
     if (m.trail.length) this.askPaint();
   }
-  componentDidMount() { loadLegends(Object.keys(SOULS)).then((L) => { this.legends = L; this.setState({}); });  this.onKey = (e) => { if (!this.state.sel) return; if (e.key === 'ArrowRight' && this.state.pg < this.nPages() - 1) this.setState({ pg: this.state.pg + 1, dir: 2 }); if (e.key === 'ArrowLeft' && this.state.pg > 0) this.setState({ pg: this.state.pg - 1, dir: -1 }); }; window.addEventListener('keydown', this.onKey); this.lastMove = 0; }
+  componentDidMount() { loadLegends(Object.keys(SOULS)).then((L) => { this.legends = L; this.setState({}); });  this.onKey = (e) => { if (!this.state.sel) return; if (e.key === 'ArrowRight' && this.state.pg < this.nPages() - 1) this.goPage(this.state.pg + 1, 2); if (e.key === 'ArrowLeft' && this.state.pg > 0) this.goPage(this.state.pg - 1, -1); }; window.addEventListener('keydown', this.onKey); this.lastMove = 0; }
   componentWillUnmount() { cancelAnimationFrame(this.raf); clearTimeout(this.t1); clearTimeout(this.tl); clearTimeout(this.tf); clearTimeout(this.tp); clearTimeout(this.tc); clearTimeout(this.tc2); clearTimeout(this.t3); window.removeEventListener('keydown', this.onKey); clearTimeout(this.t2); clearTimeout(this.st); if (this.audio) this.audio.pause(); }
   clampO(ox, oy, z) { const w = 3770 * z, h = 2320 * z; return { ox: w <= 1440 ? (1440 - w) / 2 : Math.min(0, Math.max(1440 - w, ox)), oy: h <= 1000 ? (1000 - h) / 2 : Math.min(0, Math.max(1000 - h, oy)) }; }
   zoomAt(mx, my, z2) { const z = Math.min(2.2, Math.max(0.5, z2)); const wx = (mx - this.state.ox) / this.state.z, wy = (my - this.state.oy) / this.state.z; this.setState({ z, ...this.clampO(mx - wx * z, my - wy * z, z) }); }
-  diveTo(k, P, stop, dur = 2.6) { if (stop === undefined) stop = Math.max(0.42, P[2] * 0.2); this.flightDur = dur; if (!this.chain) this.saved = { camX: this.state.camX, camY: this.state.camY, camZ: this.state.camZ }; this.chain = false; clearTimeout(this.tc2); clearTimeout(this.tf); const lag = Math.max(0, dur - 2.6) * 1000; this.setState({ intro: false, flight: true, camX: P[0], camY: P[1], camZ: P[2] - stop }); clearTimeout(this.tl); clearTimeout(this.ta); /* la légende est préparée tout de suite (sinon, pour un vol plus long, en plein vol → arrêt visible) ; ses animations attendent « lag » en pause */ this.setState({ sel: k, dx: 720, dy: 500, n: this.state.n + 1, pg: 0, dir: 1, attente: lag > 0 }); if (lag > 0) this.ta = setTimeout(() => this.setState({ attente: false }), lag); this.tp = setTimeout(() => this.setState({ follow: true, camX: P[0] + 760, camY: P[1] + 300 }), dur * 1000 + 100); this.tf = setTimeout(() => this.setState({ flight: false, creep: false, follow: false }), 6200); }
+  diveTo(k, P, stop, dur = 2.6) { if (stop === undefined) stop = Math.max(0.42, P[2] * 0.2); this.flightDur = dur; if (!this.chain) this.saved = { camX: this.state.camX, camY: this.state.camY, camZ: this.state.camZ }; this.chain = false; clearTimeout(this.tc2); clearTimeout(this.tf); const lag = Math.max(0, dur - 2.6) * 1000; this.setState({ intro: false, flight: true, camX: P[0], camY: P[1], camZ: P[2] - stop }); clearTimeout(this.tl); clearTimeout(this.ta); /* la légende est préparée tout de suite (sinon, pour un vol plus long, en plein vol → arrêt visible) ; ses animations attendent « lag » en pause */ clearTimeout(this.tk); this.setState({ sel: k, dx: 720, dy: 500, n: this.state.n + 1, pg: 0, dir: 1, attente: lag > 0, ask: this.markToAsk(k), askOut: false }); if (lag > 0) this.ta = setTimeout(() => this.setState({ attente: false }), lag); this.tp = setTimeout(() => this.setState({ follow: true, camX: P[0] + 760, camY: P[1] + 300 }), dur * 1000 + 100); this.tf = setTimeout(() => this.setState({ flight: false, creep: false, follow: false }), 6200); }
   // ---- legends read from legendes/<id>.md (see legends.js)
   soul(k) { const L = this.legends && this.legends[k]; const image = (L && L.image) || ''; const S = SOULS[k], name = (L && L.name) || S.name; return { ...S, name, ...(L && L.line ? { line: L.line } : {}), headFirst: S.plainHead ? '' : S.cons, starHead: !!S.plainHead, headLater: name, image, credit: (L && L.credit) || '', noCredit: !(L && L.credit), relicCls: image ? 'withMedal' : '', hangCls: image ? 'hang' : '' }; }
   pagesOf(k) { return paginate((this.legends && this.legends[k]) || placeholderLegend()); }
   nPages() { return this.state.sel ? this.pagesOf(this.state.sel).length : 1; }
+  // marque-page
+  bmOf(k) { const L = this.legends && this.legends[k]; return (L && L.bookmark) || ''; }
+  // marks[k] = { pg: page, s: 'paragraphe:phrase' ou null } (ancien format : juste le numéro de page)
+  getMark(k) { const v = this.marks[k]; return v == null ? null : typeof v === 'number' ? { pg: v, s: null } : v; }
+  setMark(k, pg, s = null) { const m = this.marks; if (pg == null) delete m[k]; else m[k] = { pg, s }; writeMarks(m); }
+  markToAsk(k) { const v = this.getMark(k); if (!this.bmOf(k) || !v) return null; const last = this.pagesOf(k).length - 1; if (v.pg <= last && (v.s != null || (v.pg > 0 && v.pg < last))) return v.pg; this.setMark(k, null); return null; }
+  hideAsk() { if (this.state.ask == null) return; this.setState({ askOut: true }); clearTimeout(this.tk); this.tk = setTimeout(() => this.setState({ ask: null, askOut: false }), 450); }
+  goPage(n, dir, show = false) { const k = this.state.sel, last = this.nPages() - 1; n = Math.max(0, Math.min(last, n)); if (k && this.bmOf(k) && !show) this.setMark(k, n > 0 && n < last ? n : null); this.hideAsk(); this.setState({ pg: n, dir, showMark: show }); }
   pageBox() {
     const k = this.state.sel || 'albireo', all = this.pagesOf(k), i = Math.min(this.state.pg, all.length - 1);
-    return { __key: k + ':' + i, first: i === 0, later: i > 0, last: i === all.length - 1,
+    const b = this.bmOf(k), v = this.getMark(k), mark = b && this.state.showMark && this.state.ask == null && v && v.pg === i ? { [b]: true } : {};
+    return { __key: k + ':' + i, first: i === 0, later: i > 0, last: i === all.length - 1, mark,
       paras: all[i].map((q, j) => ({ text: q.text, cls: [q.dlg ? 'dlg' : '', i === 0 && j === 0 && !q.dlg ? 'dc' : ''].join(' ').trim() })) };
   }
   renderVals() {
@@ -232,12 +249,18 @@ class Component extends DCLogic {
       headerFontStyle: HEADER_FONTS[this.props.headerFont] || HEADER_FONTS['Cinzel Decorative'],
       nameFontStyle: NAME_FONTS[this.props.nameFont] || NAME_FONTS['Cormorant Unicase'],
       pageBox: [this.pageBox()],
-      pageAnim: this.state.pg === 0 && this.state.dir === 1 ? '--b: 6.8s; --s: .16s' : '--b: .05s; --s: .06s',
+      pageAnim: this.state.pg === 0 && this.state.dir === 1 ? '--b: 6.8s; --s: .24s' : '--b: .05s; --s: .06s',
       pageLabel: `${ROMAN[this.state.pg] || this.state.pg + 1} / ${ROMAN[this.nPages() - 1] || this.nPages()}`,
       atFirst: this.state.pg === 0, atLast: this.state.pg === this.nPages() - 1,
       cornerStyle: this.state.pg === this.nPages() - 1 ? 'display: none' : '',
-      prevPage: () => { if (this.state.pg > 0) this.setState({ pg: this.state.pg - 1, dir: -1 }); },
-      nextPage: () => { if (this.state.pg < this.nPages() - 1) this.setState({ pg: this.state.pg + 1, dir: 2 }); },
+      prevPage: () => { if (this.state.pg > 0) this.goPage(this.state.pg - 1, -1); },
+      nextPage: () => { if (this.state.pg < this.nPages() - 1) this.goPage(this.state.pg + 1, 2); },
+      askOn: this.state.ask != null && !!this.state.sel, askCls: this.state.askOut ? 'out' : '',
+      askDelay: this.state.sel ? `--d: ${(6.8 + 0.24 * (2 + this.pagesOf(this.state.sel)[0].length) + 1.1).toFixed(2)}s` : '',
+      askTitle: this.state.sel ? `${this.soul(this.state.sel).name.toUpperCase()} KEPT YOUR PLACE` : '',
+      askLine: this.state.ask != null ? `You left ${(this.state.sel && SOULS[this.state.sel].pron) || 'this'} story on page ${inWords(this.state.ask + 1)}.` : '',
+      resume: () => { if (this.state.ask != null) this.goPage(this.state.ask, 2, true); },
+      fromStart: () => { if (this.state.sel) this.setMark(this.state.sel, null); this.hideAsk(); },
       diveStyle: `--x:${this.state.dx}px;--y:${this.state.dy}px;animation-delay:${(this.state.sel && SOULS[this.state.sel].at) || 3.5}s;`,
       p: this.soul(this.state.sel || 'albireo'),
       is: { hole: this.state.sel === 'hole', sun: this.state.sel === 'sun', moon: this.state.sel === 'moon', albireo: this.state.sel === 'albireo', algol: this.state.sel === 'algol', mira: this.state.sel === 'mira', vega: this.state.sel === 'vega' },

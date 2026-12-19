@@ -9,16 +9,17 @@
 //   ---                             forces a new page
 //   image: assets/illustrations/x.jpg   (optional, on its own line) shows the medallion with this illustration
 //   credit: Illustration by …            (optional, on its own line) small credit at the bottom of the last page
+//   bookmark: lys                        (optional, on its own line) the legend remembers your page (on = no drawing yet)
 
 // How much text fits on a page (in characters). Page 1 has the title, so it holds less.
 export const FIRST_PAGE = 1000;
 export const OTHER_PAGES = 1200;
 
 export function parseLegend(md) {
-  const out = { name: '', line: '', image: '', credit: '', paras: [] };
+  const out = { name: '', line: '', image: '', credit: '', bookmark: '', paras: [] };
   md = md.replace(/<!--[\s\S]*?-->/g, '').replace(/\r/g, '');
-  // the lines "image: …" and "credit: …" are settings, not legend text
-  md = md.replace(/^[ \t]*(image|credit)[ \t]*:[ \t]*(.*)$/gim, (m, key, val) => { if (!out[key.toLowerCase()]) out[key.toLowerCase()] = val.trim(); return ''; });
+  // the lines "image: …", "credit: …" and "bookmark: …" are settings, not legend text
+  md = md.replace(/^[ \t]*(image|credit|bookmark)[ \t]*:[ \t]*(.*)$/gim, (m, key, val) => { if (!out[key.toLowerCase()]) out[key.toLowerCase()] = val.trim(); return ''; });
   for (const block of md.split(/\n\s*\n/)) {
     const t = block.trim();
     if (!t) continue;

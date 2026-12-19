@@ -53,6 +53,21 @@ credit: Illustration by …
 Chaque ligne doit être seule sur sa ligne et commencer par `image:` ou `credit:`. Elles n'apparaissent jamais dans le texte de la légende.
 Le portrait est découpé en ovale. Le cadrage est réglé sur le visage de l'illustration de la Lune : si, sur une autre image, le visage est coupé, demande à Claude de régler le cadrage.
 
+### Le marque-page
+Toujours en haut du fichier, une troisième ligne possible :
+
+```
+bookmark: on
+```
+
+- Avec cette ligne, la légende **retient la page** où le visiteur s'est arrêté (c'est son navigateur qui s'en souvient, rien n'est envoyé nulle part).
+  Quand il rouvre la légende, une petite carte lui propose *RESUME* (reprendre) ou *FROM THE START* (recommencer).
+- Arrivé à la dernière page, ou revenu à la page 1, le marque-page s'efface.
+- Sans cette ligne, la légende ne retient rien.
+- Pas encore de dessin de marque-page : `on` veut dire « retenir la page, sans dessin ». Quand un dessin sera prêt, il aura son nom (par exemple `bookmark: ruban`).
+
+Pour tester la carte toi-même : lis une légende jusqu'à la page 3, clique *Return to the sky*, puis rouvre-la.
+
 ## 3. Sauvegarder sur GitHub (GitHub Desktop)
 1. Ouvre **GitHub Desktop** → *File → Add Local Repository…* → choisis le dossier `souls-site`.
    Il dit que ce n'est pas encore un dépôt : clique **create a repository**, puis *Create Repository*.
