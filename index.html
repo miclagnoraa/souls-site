@@ -726,8 +726,9 @@ html.safari .sky.leaving::after{content:"";position:absolute;z-index:3000;pointe
 </template>
 
 <script type="module">
-  import { mount } from './js/dc-lite.js';
-  import Component from './js/app.js';
+  // version des fichiers : à changer à chaque mise en ligne (ici ET dans js/app.js), sinon le navigateur peut mélanger ancienne et nouvelle version
+  import { mount } from './js/dc-lite.js?v=2026-12-19';
+  import Component from './js/app.js?v=2026-12-19';
   const stage = document.getElementById('stage');
   // Écran tactile = mode léger (voir les règles .lite dans le CSS)
   // Pour tester le mode allégé sur ordinateur : ajouter ?lite à la fin de l'adresse.

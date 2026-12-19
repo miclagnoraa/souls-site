@@ -41,5 +41,8 @@ Filaments sortant de derrière l'astre, zoom sur les filaments, battements de c�
 3. Mise en ligne sur GitHub Pages.
 4. Questions ouvertes : garder le Soleil ? formulation « a soul that found its way home » ? licence de la police Glimmer of Light.
 
+## Mise en ligne : numéro de version
+Les imports JS portent `?v=AAAA-MM-JJ` (index.html : dc-lite.js et app.js ; js/app.js : dc-lite.js et legends.js, même valeur partout). À chaque commit qui change un .js, changer ce numéro partout, sinon le cache de GitHub Pages (10 min) mélange ancien JS et nouveau .md (ex. « bookmark: on » affiché dans la légende).
+
 ## Tester
 Ouvrir avec Live Server (les modules JS ne marchent pas en `file://`). Pas de build, pas de npm.

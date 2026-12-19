@@ -1,5 +1,5 @@
-import { DCLogic } from './dc-lite.js';
-import { loadLegends, paginate, placeholderLegend } from './legends.js';
+import { DCLogic } from './dc-lite.js?v=2026-12-19';
+import { loadLegends, paginate, placeholderLegend } from './legends.js?v=2026-12-19';
 
 
 const TRACKS = [
