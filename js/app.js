@@ -1,5 +1,5 @@
-import { DCLogic } from './dc-lite.js?v=2026-12-19f';
-import { loadLegends, paginate, placeholderLegend } from './legends.js?v=2026-12-19f';
+import { DCLogic } from './dc-lite.js?v=2026-12-19g';
+import { loadLegends, paginate, placeholderLegend } from './legends.js?v=2026-12-19g';
 
 
 const TRACKS = [
@@ -142,6 +142,9 @@ class Component extends DCLogic {
     if (VRAI_FLOU || window.LITE || !el || !el.parentNode) return null;
     const g = el.cloneNode(true);
     g.classList.add('ghost');
+    // sans les ~560 petites étoiles de fond ni la brume : une fois floutées elles ne se voient presque pas dans la copie
+    // (le vrai ciel est déjà derrière), mais Safari mettait ~0,5 s à les préparer → arrêt vers 2 s en entrant dans le ciel
+    g.querySelectorAll('.starfield, .mist').forEach((n) => n.remove());
     g.style.animation = 'none'; g.style.transition = 'none'; g.style.filter = `blur(${blurPx}px)`;
     g.style.pointerEvents = 'none'; g.style.willChange = 'transform, opacity';
     el.parentNode.insertBefore(g, el.nextSibling);
