@@ -13,6 +13,8 @@ a{color:#D9B86C;text-decoration:none}a:hover{color:#F1D79A}
 /* curseur = l'étoile, en VRAI curseur du système (images dans assets/cursor) : il suit la souris sans aucun retard,
    même quand la page est lourde à dessiner. La traînée lumineuse reste dessinée par la page. */
 .page,.page *{cursor:none!important}
+/* version légère (?lite, téléphone) : l'étoile-curseur ne suit pas la souris, donc on garde le curseur normal (sinon plus de curseur du tout) */
+.lite .page,.lite .page *{cursor:revert!important}
 /* (curseur de secours : pour remettre l'étoile en VRAI curseur du système, sans aucun retard, remplacer la ligne ci-dessus par
    .page,.page *{cursor:url("assets/cursor/star.png") 20 20,auto!important}  et remettre display:none sur l'étoile en bas de page) */
 
@@ -358,7 +360,7 @@ a{color:#D9B86C;text-decoration:none}a:hover{color:#F1D79A}
 @keyframes cometLife{0%{opacity:0}12%{opacity:1}75%{opacity:1}100%{opacity:0}}
 @keyframes tailGrow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 .whiteSoft{position:absolute;inset:0;background:radial-gradient(circle at 55% 52%,#FBF9F2 0%,#F1EFE8 55%,#E3E2EC 100%);opacity:0;animation:whiteSoft 2.8s ease-in-out 3.8s both}
-@keyframes whiteSoft{0%{opacity:0}42%,60%{opacity:.95}100%{opacity:0}}
+@keyframes whiteSoft{0%,18%{opacity:0}42%,60%{opacity:.95}100%{opacity:0}} /* il commence un peu après la lueur de l'étoile filante et termine de remplir l'écran */
 .tBig{display:block;font-size:1.9em;line-height:.95;letter-spacing:.02em}
 .tBig:first-child{margin-top:-34px;margin-bottom:.32em}
 .tMid .sp{width:.36em}
@@ -404,6 +406,15 @@ a{color:#D9B86C;text-decoration:none}a:hover{color:#F1D79A}
 .comet[style*="margin-top: 10px"] .weave{opacity:.38}
 .comet[style*="margin-top: 10px"] .strandW path{stroke-width:.6px}
 .fHead{position:absolute;left:-2px;top:-2px;width:4px;height:4px;border-radius:50%;background:#FFF8E6;box-shadow:0 0 6px 2px rgba(255,240,205,.75),0 0 16px 4px rgba(241,215,154,.25)}
+/* l'étoile filante du milieu s'illumine : sa lueur grandit doucement puis de plus en plus vite jusqu'à remplir l'écran de blanc,
+   puis le voile blanc (.whiteSoft) prend le relais. Seulement transform et opacity (fluide dans Safari). */
+.fBloom{position:absolute;left:-30px;top:-30px;width:60px;height:60px;border-radius:50%;background:radial-gradient(circle closest-side,rgba(255,253,246,.9) 0%,rgba(251,249,242,.5) 30%,rgba(251,249,242,.18) 60%,rgba(251,249,242,0) 100%);opacity:0;will-change:transform,opacity;animation:fBloom 3.1s linear 3.5s both}
+@keyframes fBloom{0%{opacity:0;transform:scale(.4)}15%{opacity:.7;transform:scale(1)}28%{transform:scale(2)}36%{transform:scale(4.5)}42%{transform:scale(12)}48%{opacity:.7;transform:scale(40)}64%{opacity:.7;transform:scale(40)}100%{opacity:0;transform:scale(40)}}
+.comet[style*="margin-top: 0px"]{animation-name:fKeep,cometMove!important}
+@keyframes fKeep{0%{opacity:0}12%{opacity:1}100%{opacity:1}}
+.comet[style*="margin-top: 0px"] .strandW{animation:tailGrow 1.2s ease 2.6s both,fOff .4s linear 5.1s both}
+.comet[style*="margin-top: 0px"] .fHead{animation:fOff .4s linear 5.1s both}
+@keyframes fOff{to{opacity:0}}
 .mwh{position:absolute;left:-300px;top:140px;width:600px;text-align:center;font-family:"IM Fell English",serif;font-style:italic;font-size:17px;color:#C9C3D9;opacity:0;transform:translateY(-4px);transition:opacity .8s ease,transform .8s ease;pointer-events:none}
 .mbtn:hover ~ .mwh{opacity:1;transform:none}
 .diving .mwh{opacity:0!important}
@@ -479,8 +490,7 @@ html.safari .sky.leaving::after{content:"";position:absolute;z-index:3000;pointe
 /* les calques ne sont plus gardés en mémoire graphique en permanence, et ne dérivent plus */
 .lite .layer{will-change:auto!important;backface-visibility:visible!important}
 .lite .starfield .dr,.lite .mist .dr{animation:none!important}
-/* d) filaments : 2 au lieu de 3, sans halo, la vague le long du fil est figée (la danse reste) */
-.lite .comet[style*="margin-top: 10px"]{display:none}
+/* d) étoiles filantes : sans halo (les 3 restent : elles ne coûtent presque rien) */
 .lite .comet .strandW path[opacity]{display:none}
 .lite .comet .strandW path{animation:none!important}
 /* e) moins de poussières et d'éclats pendant les transitions */
@@ -748,8 +758,8 @@ html.safari .sky.leaving::after{content:"";position:absolute;z-index:3000;pointe
 
 <script type="module">
   // version des fichiers : à changer à chaque mise en ligne (ici ET dans js/app.js), sinon le navigateur peut mélanger ancienne et nouvelle version
-  import { mount } from './js/dc-lite.js?v=2026-12-19h';
-  import Component from './js/app.js?v=2026-12-19h';
+  import { mount } from './js/dc-lite.js?v=2026-12-19i';
+  import Component from './js/app.js?v=2026-12-19i';
   const stage = document.getElementById('stage');
   // Écran tactile = mode léger (voir les règles .lite dans le CSS)
   // Pour tester le mode allégé sur ordinateur : ajouter ?lite à la fin de l'adresse.

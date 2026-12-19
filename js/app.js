@@ -1,5 +1,5 @@
-import { DCLogic } from './dc-lite.js?v=2026-12-19h';
-import { loadLegends, paginate, placeholderLegend } from './legends.js?v=2026-12-19h';
+import { DCLogic } from './dc-lite.js?v=2026-12-19i';
+import { loadLegends, paginate, placeholderLegend } from './legends.js?v=2026-12-19i';
 
 
 const TRACKS = [
@@ -101,6 +101,7 @@ function ondulerFilaments(root) {
       if (c.dataset.ondule) return; c.dataset.ondule = '1';
       c.querySelectorAll('.strandW path').forEach((p) => { p.style.animation = 'none'; p.setAttribute('d', 'M0 40 Q365 43 730 40'); });
       const h = document.createElement('span'); h.className = 'fHead'; c.querySelector('.weave').appendChild(h);
+      if (c.style.marginTop === '0px') { const b = document.createElement('span'); b.className = 'fBloom'; c.querySelector('.weave').appendChild(b); } // celle du milieu s'illumine jusqu'au blanc
     });
     return;
   }
