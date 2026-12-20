@@ -484,6 +484,11 @@ html.safari .sky.leaving::after{content:"";position:absolute;z-index:3000;pointe
 .lite .grain{display:none}
 /* b) moins de calques : les deux brumes disparaissent */
 .lite .mist{display:none}
+/* c) étoiles de fond : sur iPhone, leurs 4 grands calques réduits (profondeur) étaient préparés en pleine taille
+   (plusieurs centaines de Mo au moment où le ciel apparaît → « Un problème récurrent est survenu »).
+   En mode allégé, ils sont remplacés par un fond d'étoiles dessiné une seule fois. Rien ne change sur ordinateur. */
+.lite .starfield{display:none!important}
+.lite .sky::before{content:"";position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(0.8px 0.8px at 82px 38px,rgba(255,250,235,0.39),transparent),radial-gradient(0.8px 0.8px at 137px 24px,rgba(255,250,235,0.4),transparent),radial-gradient(0.6px 0.6px at 129px 54px,rgba(255,250,235,0.54),transparent),radial-gradient(0.6px 0.6px at 17px 61px,rgba(255,250,235,0.53),transparent),radial-gradient(1.1px 1.1px at 144px 31px,rgba(255,250,235,0.61),transparent),radial-gradient(1.1px 1.1px at 149px 15px,rgba(255,250,235,0.59),transparent),radial-gradient(1.0px 1.0px at 56px 11px,rgba(255,250,235,0.48),transparent),radial-gradient(1.0px 1.0px at 107px 36px,rgba(255,250,235,0.67),transparent),radial-gradient(1.1px 1.1px at 143px 208px,rgba(255,250,235,0.47),transparent),radial-gradient(0.8px 0.8px at 146px 163px,rgba(255,250,235,0.47),transparent),radial-gradient(0.7px 0.7px at 32px 288px,rgba(255,250,235,0.54),transparent),radial-gradient(1.5px 1.5px at 272px 218px,rgba(255,250,235,0.66),transparent),radial-gradient(1.0px 1.0px at 232px 185px,rgba(255,250,235,0.81),transparent),radial-gradient(1.3px 1.3px at 124px 41px,rgba(255,250,235,0.69),transparent);background-size:173px 173px,173px 173px,173px 173px,173px 173px,173px 173px,241px 241px,241px 241px,241px 241px,241px 241px,241px 241px,337px 337px,337px 337px,337px 337px,337px 337px}
 /* c) moins d'étoiles : on en garde 1 sur 3, et elles ne scintillent plus */
 .lite .starfield .dr > span:nth-of-type(3n+1),.lite .starfield .dr > span:nth-of-type(3n+2){display:none}
 .lite .starfield .dr > span{animation:none!important}
