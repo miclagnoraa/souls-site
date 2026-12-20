@@ -10,16 +10,20 @@
 //   image: assets/illustrations/x.jpg   (optional, on its own line) shows the medallion with this illustration
 //   credit: Illustration by …            (optional, on its own line) small credit at the bottom of the last page
 //   bookmark: lys                        (optional, on its own line) the legend remembers your page (on = no drawing yet)
+//   medal: odile                         (optional, on its own line) which medallion (decorations + pendant); none = the Moon's
 
 // How much text fits on a page (in characters). Page 1 has the title, so it holds less.
 export const FIRST_PAGE = 1000;
 export const OTHER_PAGES = 1200;
+// About how many characters fit on one line of a page: the last line of a paragraph is counted as a full line
+// (otherwise many short paragraphs, like « Death. », make a page taller than its count and the text runs under the ‹ › buttons).
+export const LINE = 64;
 
 export function parseLegend(md) {
-  const out = { name: '', line: '', image: '', credit: '', bookmark: '', paras: [] };
+  const out = { name: '', line: '', image: '', credit: '', bookmark: '', medal: '', paras: [] };
   md = md.replace(/<!--[\s\S]*?-->/g, '').replace(/\r/g, '');
-  // the lines "image: …", "credit: …" and "bookmark: …" are settings, not legend text
-  md = md.replace(/^[ \t]*(image|credit|bookmark)[ \t]*:[ \t]*(.*)$/gim, (m, key, val) => { if (!out[key.toLowerCase()]) out[key.toLowerCase()] = val.trim(); return ''; });
+  // the lines "image: …", "credit: …", "bookmark: …" and "medal: …" are settings, not legend text
+  md = md.replace(/^[ \t]*(image|credit|bookmark|medal)[ \t]*:[ \t]*(.*)$/gim, (m, key, val) => { if (!out[key.toLowerCase()]) out[key.toLowerCase()] = val.trim(); return ''; });
   for (const block of md.split(/\n\s*\n/)) {
     const t = block.trim();
     if (!t) continue;
@@ -53,7 +57,7 @@ export function paginate(legend) {
       if (cur && used + s.length > cap()) { pages[pages.length - 1].push({ ...p, text: cur.trim() }); newPage(); cur = ''; }
       cur += s; used += s.length;
     }
-    if (cur.trim()) pages[pages.length - 1].push({ ...p, text: cur.trim() });
+    if (cur.trim()) { pages[pages.length - 1].push({ ...p, text: cur.trim() }); used += (LINE - (cur.length % LINE)) % LINE; }
   }
   if (!pages[pages.length - 1].length && pages.length > 1) pages.pop();
   if (!pages[0].length) pages[0].push({ text: '[This legend is still waiting for its words.]' });

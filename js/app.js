@@ -1,5 +1,5 @@
-import { DCLogic } from './dc-lite.js?v=2026-12-19i';
-import { loadLegends, paginate, placeholderLegend } from './legends.js?v=2026-12-19i';
+import { DCLogic } from './dc-lite.js?v=2026-12-21c';
+import { loadLegends, paginate, placeholderLegend } from './legends.js?v=2026-12-21c';
 
 
 const TRACKS = [
@@ -11,7 +11,7 @@ const TRACKS = [
 ];
 const PHASE = (() => { const p = ((Date.now() - Date.UTC(2000, 0, 6, 18, 14)) / 864e5 / 29.530588853) % 1; return p < 0 ? p + 1 : p; })();
 const MOON_SHADOW = (() => { const p = PHASE, rx = (150 * Math.abs(Math.cos(2 * Math.PI * p))).toFixed(1); if (p > 0.47 && p < 0.53) return ''; if (p < 0.5) return `M150 0 A150 150 0 0 0 150 300 A${rx} 150 0 0 ${p < 0.25 ? 0 : 1} 150 0 Z`; return `M150 0 A150 150 0 0 1 150 300 A${rx} 150 0 0 ${p < 0.75 ? 0 : 1} 150 0 Z`; })();
-const SOULS = {hole: { name: 'Cygnus X-1', num: 'VII', layout: 'R', at: 5.05, line: 'The light that was taken', cons: 'BLACK HOLE', halo: 'radial-gradient(closest-side, #00000088, #FFB07822 60%, transparent)' },sun: { name: 'Sun', num: 'VI', layout: 'L', at: 5.05, line: 'The light that never sleeps', cons: 'SOL', halo: 'radial-gradient(closest-side, #FFD98A66, #F5B54422 60%, transparent)' },moon: { name: 'Moon', num: 'V', layout: 'R', at: 5.05, line: 'The stories she carved in darkness', cons: 'LUNA', plainHead: true, pron: 'her', halo: 'radial-gradient(closest-side, #E9ECFF66, #F4D58A22 60%, transparent)' },albireo: { name: 'Albireo', num: 'I', layout: 'L', at: 5.05, line: 'Two hearts, one gold, one blue', cons: 'CYGNUS', halo: 'radial-gradient(closest-side, #F4C66A55, #8FB4FF22 60%, transparent)' },algol: { name: 'Algol', num: 'II', layout: 'R', at: 5.05, line: 'The demon star that blinks', cons: 'PERSEUS', halo: 'radial-gradient(closest-side, #E9EEFF55, #E9EEFF22 60%, transparent)' },mira: { name: 'Mira', num: 'III', layout: 'L', at: 5.05, line: 'She who fades and returns', cons: 'CETUS', halo: 'radial-gradient(closest-side, #FF9A7A55, #FF9A7A22 60%, transparent)' },vega: { name: 'Vega', num: 'IV', layout: 'R', at: 5.05, line: 'The harp that opened a door', cons: 'LYRA', halo: 'radial-gradient(closest-side, #DDE6FF55, #DDE6FF22 60%, transparent)' }};
+const SOULS = {hole: { name: 'Cygnus X-1', num: 'VII', layout: 'R', at: 5.05, line: 'The light that was taken', cons: 'CYGNUS X-1', halo: 'radial-gradient(closest-side, #00000088, #FFB07822 60%, transparent)' },sun: { name: 'Sun', num: 'VI', layout: 'L', at: 5.05, line: 'The light that never sleeps', cons: 'SOL', halo: 'radial-gradient(closest-side, #FFD98A66, #F5B54422 60%, transparent)' },moon: { name: 'Moon', num: 'V', layout: 'R', at: 5.05, line: 'The stories she carved in darkness', cons: 'LUNA', plainHead: true, pron: 'her', halo: 'radial-gradient(closest-side, #E9ECFF66, #F4D58A22 60%, transparent)' },albireo: { name: 'Albireo', num: 'I', layout: 'L', at: 5.05, line: 'Two hearts, one gold, one blue', cons: 'CYGNUS', halo: 'radial-gradient(closest-side, #F4C66A55, #8FB4FF22 60%, transparent)' },algol: { name: 'Algol', num: 'II', layout: 'R', at: 5.05, line: 'The demon star that blinks', cons: 'PERSEUS', halo: 'radial-gradient(closest-side, #E9EEFF55, #E9EEFF22 60%, transparent)' },mira: { name: 'Mira', num: 'III', layout: 'L', at: 5.05, line: 'She who fades and returns', cons: 'CETUS', halo: 'radial-gradient(closest-side, #FF9A7A55, #FF9A7A22 60%, transparent)' },vega: { name: 'Vega', num: 'IV', layout: 'R', at: 5.05, line: 'The harp that opened a door', cons: 'LYRA', halo: 'radial-gradient(closest-side, #DDE6FF55, #DDE6FF22 60%, transparent)' }};
 // Descend tous les astres du ciel en profondeur (en pixels). Plus grand = plus bas. 0 = position d'origine.
 const ATLAS_DOWN = 60;
 // Flou maximal des astres lointains (en px). Avant : 4. Plus petit = plus net et plus léger pour l'ordinateur.
@@ -94,6 +94,9 @@ const FORMES = ONDES.map((o) => { const f = []; for (let k = 0; k < 12; k++) f.p
 // Étoiles filantes (au lieu des filaments) : trois traînées droites et parallèles, qui ne se croisent pas,
 // chacune avec une tête claire, comme celles de l'accueil. Pour revenir aux filaments qui ondulent : MOTIF = 'fil'
 // (et enlever le bloc « étoiles filantes » dans index.html).
+// médaillons : ligne « medal: <nom> » dans le .md (sans ligne = celui de la Lune). Dessins dans index.html (p.md.<nom>).
+// true = se balance avec la relique (classe .hang) ; false = le médaillon a son propre balancement (Odile : composant validé)
+const MEDALS = { moon: true, odile: false };
 const MOTIF = 'filantes';
 function ondulerFilaments(root) {
   if (MOTIF === 'filantes') {
@@ -210,7 +213,7 @@ class Component extends DCLogic {
   zoomAt(mx, my, z2) { const z = Math.min(2.2, Math.max(0.5, z2)); const wx = (mx - this.state.ox) / this.state.z, wy = (my - this.state.oy) / this.state.z; this.setState({ z, ...this.clampO(mx - wx * z, my - wy * z, z) }); }
   diveTo(k, P, stop, dur = 2.6) { if (stop === undefined) stop = Math.max(0.42, P[2] * 0.2); this.flightDur = dur; if (!this.chain) this.saved = { camX: this.state.camX, camY: this.state.camY, camZ: this.state.camZ }; this.chain = false; clearTimeout(this.tc2); clearTimeout(this.tf); const lag = Math.max(0, dur - 2.6) * 1000; this.setState({ intro: false, flight: true, camX: P[0], camY: P[1], camZ: P[2] - stop }); clearTimeout(this.tl); clearTimeout(this.ta); /* la légende est préparée tout de suite (sinon, pour un vol plus long, en plein vol → arrêt visible) ; ses animations attendent « lag » en pause */ clearTimeout(this.tk); this.setState({ sel: k, dx: 720, dy: 500, n: this.state.n + 1, pg: 0, dir: 1, attente: lag > 0, ask: this.markToAsk(k), askOut: false }); if (lag > 0) this.ta = setTimeout(() => this.setState({ attente: false }), lag); this.tp = setTimeout(() => this.setState({ follow: true, camX: P[0] + 760, camY: P[1] + 300 }), dur * 1000 + 100); this.tf = setTimeout(() => this.setState({ flight: false, creep: false, follow: false }), 6200); }
   // ---- legends read from legendes/<id>.md (see legends.js)
-  soul(k) { const L = this.legends && this.legends[k]; const image = (L && L.image) || ''; const S = SOULS[k], name = (L && L.name) || S.name; return { ...S, name, ...(L && L.line ? { line: L.line } : {}), headFirst: S.plainHead ? '' : S.cons, starHead: !!S.plainHead, headLater: name, image, credit: (L && L.credit) || '', noCredit: !(L && L.credit), relicCls: image ? 'withMedal' : '', hangCls: image ? 'hang' : '' }; }
+  soul(k) { const L = this.legends && this.legends[k]; const image = (L && L.image) || ''; const medal = L && L.medal in MEDALS ? L.medal : 'moon'; const S = SOULS[k], name = (L && L.name) || S.name; return { ...S, name, ...(L && L.line ? { line: L.line } : {}), headFirst: S.plainHead ? '' : S.cons, starHead: !!S.plainHead, headLater: name, image, credit: (L && L.credit) || '', noCredit: !(L && L.credit), relicCls: image ? 'withMedal md-' + medal : '', hangCls: image && MEDALS[medal] ? 'hang' : '', md: { [medal]: true }, medalCls: 'md-' + medal }; }
   pagesOf(k) { return paginate((this.legends && this.legends[k]) || placeholderLegend()); }
   nPages() { return this.state.sel ? this.pagesOf(this.state.sel).length : 1; }
   // marque-page

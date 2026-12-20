@@ -48,8 +48,6 @@ It seemed that the young woman owned a diary to pour her feelings into. Why it h
 
 So she read them.
 
----
-
 _They fear the Moon, saying that she always uncovers our deepest secrets. They wander the alleys wearing hoods and deception. Letters are written and passed in pitch-black streets. Wicked whispers are hidden beneath melodious songs._
 
 _I think they’re wrong. Our secrets are safe, bathed in moonlight, as the Moon has no interest in selling our thoughts and pasts. I believe that she is simply there, seeing, listening, up where the stars belong._
@@ -61,8 +59,6 @@ _She hasn’t read my soul yet. If she had, she would keep me far away from her,
 _Guilt is a consuming enemy._
 
 _Would you hate me for this?_
-
----
 
 That was all it took for Moon.
 
@@ -90,7 +86,7 @@ She should have known, the broken Goddess repeated to herself, now that she had 
 
 To whom the Lady of the Light had sold her secrets and why, Moon never tried to find out. She never came down again. Up she stayed. Hidden but always witnessing. Listening but never answering. Not anymore. Sinister legends even tell of a deeper, much more ominous ending: Moon drifted away. Idealistic souls believe that high above, where infinity is a possibility, someone begged for her milky-white heart to be theirs. Those storytellers patiently wait for dusk, when deception hits the hardest, to fantasize about a Goddess too shattered to resist the pull. See, they would rather speak of attraction than confess rejection.
 
-When the sky was pouring black despair, Moon remembered the diary page, the one that had ruined her beyond hope. The ink soaked into the yellowing paper was so dark it stained the blood pumping through her veins.
+When the sky was pouring black despair, Moon remembered the diary page, the one that had ruined her beyond hope. A keepsake she had held close all this time. The ink that had soaked into the yellowing paper was so dark it stained the blood pumping through her veins.
 
 _There is beauty in sharing our darkest shadows with the light._
 

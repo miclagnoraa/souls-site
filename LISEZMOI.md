@@ -53,6 +53,16 @@ credit: Illustration by …
 Chaque ligne doit être seule sur sa ligne et commencer par `image:` ou `credit:`. Elles n'apparaissent jamais dans le texte de la légende.
 Le portrait est découpé en ovale. Le cadrage est réglé sur le visage de l'illustration de la Lune : si, sur une autre image, le visage est coupé, demande à Claude de régler le cadrage.
 
+Chaque légende peut avoir son propre médaillon (décorations sur les côtés et pendentif en bas) avec une ligne de plus :
+
+```
+medal: odile
+```
+
+- `odile` : le médaillon validé d'Odile (larmes de cristal, cœur creux d'où coule une larme), avec son illustration `assets/odile.png` déjà dedans. Pas de relique dessous.
+- Sans cette ligne (ou avec un nom inconnu), c'est le médaillon de la Lune : feuillages sur les côtés et étoile en bas.
+Pour un nouveau médaillon, demande à Claude de le dessiner : il aura son nom à mettre après `medal:`.
+
 ### Le marque-page
 Toujours en haut du fichier, une troisième ligne possible :
 
