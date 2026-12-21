@@ -1,5 +1,5 @@
-import { DCLogic } from './dc-lite.js?v=2026-12-21c';
-import { loadLegends, paginate, placeholderLegend } from './legends.js?v=2026-12-21c';
+import { DCLogic } from './dc-lite.js?v=2026-12-21d';
+import { loadLegends, paginate, placeholderLegend } from './legends.js?v=2026-12-21d';
 
 
 const TRACKS = [
@@ -134,7 +134,8 @@ const TENS = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 
 const inWords = (n) => (n < 20 ? WORDS[n] : n < 100 ? TENS[Math.floor(n / 10)] + (n % 10 ? '-' + WORDS[n % 10] : '') : String(n));
 
 class Component extends DCLogic {
-  constructor(props) { super(props); this.state = { camX: 0, camY: 0, camZ: -2.2, intro: false, ox: 0, oy: 0, z: 1, sel: null, closing: false, dx: 720, dy: 500, n: 0, sealed: false, playing: false, trk: 0, stage: 'window', pg: 0, dir: 1, ask: null, askOut: false }; this.marks = readMarks(); this.lastMove = 0; this.moved = 0; this.audioRef = (el) => { this.audio = el; };
+  constructor(props) { super(props); this.state = { camX: 0, camY: 0, camZ: -2.2, intro: false, ox: 0, oy: 0, z: 1, sel: null, closing: false, dx: 720, dy: 500, n: 0, sealed: false, playing: false, trk: 0, stage: 'window', pg: 0, dir: 1, ask: null, askOut: false }; this.marks = readMarks(); this.lastMove = 0; this.moved = 0; this.fissRef = (el) => { if (!el || el.dataset.svg) return; el.dataset.svg = '1'; fetch('assets/illustrations/fissures-odile.svg?v=2026-12-21d').then((r) => r.text()).then((t) => { el.innerHTML = t; }).catch(() => {}); }; // fissures d'Odile : le fichier SVG validé est inséré tel quel (une image <img> couperait ce qui dépasse)
+    this.audioRef = (el) => { this.audio = el; };
     // --- Souris : gérée sans setState (voir paintMouse). Position en coordonnées de scène, -100 = pas de souris.
     this.mouse = { x: -100, y: -100, trail: [], dirty: false, lastDecay: 0 }; this.raf = 0;
     this.cursorRef = (el) => { this.cursorEl = el; };
@@ -305,7 +306,7 @@ class Component extends DCLogic {
       trackName: TRACKS[this.state.trk].name, trackSrc: TRACKS[this.state.trk].src,
       toggleMusic: () => { if (!this.audio) return; if (this.state.playing) { this.audio.pause(); this.setState({ playing: false }); } else { this.audio.volume = 0.6; const pr = this.audio.play(); if (pr && pr.catch) pr.catch(() => {}); this.setState({ playing: true }); } },
       nextTrack: () => { const t = (this.state.trk + 1) % TRACKS.length; this.setState({ trk: t }, () => { if (this.audio && this.state.playing) { this.audio.load(); const pr = this.audio.play(); if (pr && pr.catch) pr.catch(() => {}); } }); },
-      audioRef: this.audioRef,
+      audioRef: this.audioRef, fissRef: this.fissRef,
     };
   }
 }
