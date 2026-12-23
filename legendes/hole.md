@@ -2,6 +2,7 @@
 
 image: assets/odile.png
 medal: odile
+bookmark: on
 
 <!--
   Real sky: The first object widely accepted as a black hole, about 21 times the mass of the Sun, pulling matter from a blue supergiant companion.
