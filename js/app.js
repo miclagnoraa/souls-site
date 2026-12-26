@@ -1,5 +1,5 @@
-import { DCLogic } from './dc-lite.js?v=2026-12-22';
-import { loadLegends, paginate, placeholderLegend } from './legends.js?v=2026-12-22';
+import { DCLogic } from './dc-lite.js?v=2026-12-23';
+import { loadLegends, paginate, placeholderLegend } from './legends.js?v=2026-12-23';
 
 
 const TRACKS = [
@@ -11,7 +11,7 @@ const TRACKS = [
 ];
 const PHASE = (() => { const p = ((Date.now() - Date.UTC(2000, 0, 6, 18, 14)) / 864e5 / 29.530588853) % 1; return p < 0 ? p + 1 : p; })();
 const MOON_SHADOW = (() => { const p = PHASE, rx = (150 * Math.abs(Math.cos(2 * Math.PI * p))).toFixed(1); if (p > 0.47 && p < 0.53) return ''; if (p < 0.5) return `M150 0 A150 150 0 0 0 150 300 A${rx} 150 0 0 ${p < 0.25 ? 0 : 1} 150 0 Z`; return `M150 0 A150 150 0 0 1 150 300 A${rx} 150 0 0 ${p < 0.75 ? 0 : 1} 150 0 Z`; })();
-const SOULS = {hole: { name: 'Cygnus X-1', num: 'VII', layout: 'R', at: 5.05, line: 'The light that was taken', cons: 'CYGNUS X-1', halo: 'radial-gradient(closest-side, #00000088, #FFB07822 60%, transparent)' },sun: { name: 'Sun', num: 'VI', layout: 'L', at: 5.05, line: 'The light that never sleeps', cons: 'SOL', halo: 'radial-gradient(closest-side, #FFD98A66, #F5B54422 60%, transparent)' },moon: { name: 'Moon', num: 'V', layout: 'R', at: 5.05, line: 'The stories she carved in darkness', cons: 'LUNA', plainHead: true, pron: 'her', halo: 'radial-gradient(closest-side, #E9ECFF66, #F4D58A22 60%, transparent)' },albireo: { name: 'Albireo', num: 'I', layout: 'L', at: 5.05, line: 'Two hearts, one gold, one blue', cons: 'CYGNUS', halo: 'radial-gradient(closest-side, #F4C66A55, #8FB4FF22 60%, transparent)' },algol: { name: 'Algol', num: 'II', layout: 'R', at: 5.05, line: 'The demon star that blinks', cons: 'PERSEUS', halo: 'radial-gradient(closest-side, #E9EEFF55, #E9EEFF22 60%, transparent)' },mira: { name: 'Mira', num: 'III', layout: 'L', at: 5.05, line: 'She who fades and returns', cons: 'CETUS', halo: 'radial-gradient(closest-side, #FF9A7A55, #FF9A7A22 60%, transparent)' },vega: { name: 'Vega', num: 'IV', layout: 'R', at: 5.05, line: 'The harp that opened a door', cons: 'LYRA', halo: 'radial-gradient(closest-side, #DDE6FF55, #DDE6FF22 60%, transparent)' }};
+const SOULS = {hole: { name: 'Cygnus X-1', pron: 'her', num: 'VII', layout: 'R', at: 5.05, line: 'The light that was taken', cons: 'CYGNUS X-1', halo: 'radial-gradient(closest-side, #00000088, #FFB07822 60%, transparent)' },sun: { name: 'Sun', num: 'VI', layout: 'L', at: 5.05, line: 'The light that never sleeps', cons: 'SOL', halo: 'radial-gradient(closest-side, #FFD98A66, #F5B54422 60%, transparent)' },moon: { name: 'Moon', num: 'V', layout: 'R', at: 5.05, line: 'The stories she carved in darkness', cons: 'LUNA', plainHead: true, pron: 'her', halo: 'radial-gradient(closest-side, #E9ECFF66, #F4D58A22 60%, transparent)' },albireo: { name: 'Albireo', num: 'I', layout: 'L', at: 5.05, line: 'Two hearts, one gold, one blue', cons: 'CYGNUS', halo: 'radial-gradient(closest-side, #F4C66A55, #8FB4FF22 60%, transparent)' },algol: { name: 'Algol', num: 'II', layout: 'R', at: 5.05, line: 'The demon star that blinks', cons: 'PERSEUS', halo: 'radial-gradient(closest-side, #E9EEFF55, #E9EEFF22 60%, transparent)' },mira: { name: 'Mira', num: 'III', layout: 'L', at: 5.05, line: 'She who fades and returns', cons: 'CETUS', halo: 'radial-gradient(closest-side, #FF9A7A55, #FF9A7A22 60%, transparent)' },vega: { name: 'Vega', num: 'IV', layout: 'R', at: 5.05, line: 'The harp that opened a door', cons: 'LYRA', halo: 'radial-gradient(closest-side, #DDE6FF55, #DDE6FF22 60%, transparent)' }};
 // Descend tous les astres du ciel en profondeur (en pixels). Plus grand = plus bas. 0 = position d'origine.
 const ATLAS_DOWN = 60;
 // Flou maximal des astres lointains (en px). Avant : 4. Plus petit = plus net et plus léger pour l'ordinateur.
@@ -134,7 +134,7 @@ const TENS = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 
 const inWords = (n) => (n < 20 ? WORDS[n] : n < 100 ? TENS[Math.floor(n / 10)] + (n % 10 ? '-' + WORDS[n % 10] : '') : String(n));
 
 class Component extends DCLogic {
-  constructor(props) { super(props); this.state = { camX: 0, camY: 0, camZ: -2.2, intro: false, ox: 0, oy: 0, z: 1, sel: null, closing: false, dx: 720, dy: 500, n: 0, sealed: false, playing: false, trk: 0, stage: 'window', pg: 0, dir: 1, ask: null, askOut: false }; this.marks = readMarks(); this.lastMove = 0; this.moved = 0; this.fissRef = (el) => { if (!el || el.dataset.svg) return; el.dataset.svg = '1'; fetch('assets/illustrations/fissures-odile.svg?v=2026-12-22').then((r) => r.text()).then((t) => { el.innerHTML = t; }).catch(() => {}); }; // fissures d'Odile : le fichier SVG validé est inséré tel quel (une image <img> couperait ce qui dépasse)
+  constructor(props) { super(props); this.state = { camX: 0, camY: 0, camZ: -2.2, intro: false, ox: 0, oy: 0, z: 1, sel: null, closing: false, dx: 720, dy: 500, n: 0, sealed: false, playing: false, trk: 0, stage: 'window', pg: 0, dir: 1, ask: null, askOut: false }; this.marks = readMarks(); this.lastMove = 0; this.moved = 0; this.fissRef = (el) => { if (!el || el.dataset.svg) return; el.dataset.svg = '1'; fetch('assets/illustrations/fissures-odile.svg?v=2026-12-23').then((r) => r.text()).then((t) => { el.innerHTML = t; }).catch(() => {}); }; // fissures d'Odile : le fichier SVG validé est inséré tel quel (une image <img> couperait ce qui dépasse)
     this.audioRef = (el) => { this.audio = el; };
     // --- Souris : gérée sans setState (voir paintMouse). Position en coordonnées de scène, -100 = pas de souris.
     this.mouse = { x: -100, y: -100, trail: [], dirty: false, lastDecay: 0 }; this.raf = 0;
@@ -289,7 +289,7 @@ class Component extends DCLogic {
       askOn: this.state.ask != null && !!this.state.sel, askCls: this.state.askOut ? 'out' : '',
       askDelay: this.state.sel ? `--d: ${(6.8 + 0.24 * (2 + this.pagesOf(this.state.sel)[0].length) + 1.1).toFixed(2)}s` : '',
       askTitle: this.state.sel ? `${this.soul(this.state.sel).name.toUpperCase()} KEPT YOUR PLACE` : '',
-      askLine: this.state.ask != null ? `You left ${(this.state.sel && SOULS[this.state.sel].pron) || 'this'} story on page ${inWords(this.state.ask + 1)}.` : '',
+      askLine: this.state.ask != null ? `You left ${(this.state.sel && SOULS[this.state.sel].pron) || 'this'} legend on page ${inWords(this.state.ask + 1)}.` : '',
       resume: () => { if (this.state.ask != null) this.goPage(this.state.ask, 2, true); },
       fromStart: () => { if (this.state.sel) this.setMark(this.state.sel, null); this.hideAsk(); },
       diveStyle: `--x:${this.state.dx}px;--y:${this.state.dy}px;animation-delay:${(this.state.sel && SOULS[this.state.sel].at) || 3.5}s;`,
